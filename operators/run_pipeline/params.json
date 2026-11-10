@@ -1,4 +1,5 @@
 {
     "pipeline": "default",
-    "stop_before": ""
+    "stop_before": "",
+    "run_manifest_path": ""
 }

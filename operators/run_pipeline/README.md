@@ -7,6 +7,7 @@
 ## Output
 
 * the outputs of each operator in the pipeline
+* a run manifest recording what was run, when, on what hardware, and how long it took
 
 ## Method
 
@@ -95,10 +96,39 @@ with a warning.
 The -r argument is not supported by run_pipeline.
 To redo an operation, run its operator directly.
 
+## Run manifest
+
+At the end of the run, the pipeline writes a run manifest:
+a json file recording what was run, when, on what hardware,
+and how long each operation took:
+
+* the pipeline name, status (`completed` or `failed`), start and end times,
+  and the total duration,
+* the command line arguments of the run (-f filter, -e exclude, -k skip),
+* the collections the run was made over (id and path),
+* the environment: framesense version and git hash, host (hostname, platform,
+  python version), gpus (via nvidia-smi) and the slurm job context
+  (job id, name, nodes, partition) when running under slurm,
+* one entry per operation that ran: its params and exclude,
+  its start time, its measured duration and its status.
+
+The manifest is written even when the run fails,
+with the operations that ran up to the failure.
+
+By default it is written under `_runs/<pipeline>-<utc timestamp>.json`
+next to the collections file (the `_` prefix keeps it out of the
+selection of every operator).
+The `run_manifest_path` parameter sets another location
+(a file path, relative to the collections file or absolute).
+
+The make_pipeline_diagram operator reads the latest manifest of a pipeline
+to annotate its diagram with the measured durations and the run context.
+
 ## Parameters
 
 * pipeline: name of the pipeline to run, as defined under meta.pipelines in the collections file. Default: default
 * stop_before: name of an operator; the pipeline stops before the first operation using it. Default: empty (no stop)
+* run_manifest_path: where the run manifest is written. Default: empty (writes `_runs/<pipeline>-<utc timestamp>.json` next to the collections file)
 
 ## Run if
 

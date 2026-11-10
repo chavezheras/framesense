@@ -1,8 +1,11 @@
 from ..base.operator import Operator
+from ..base.runinfo import get_run_info
 from importlib import import_module
 import copy
 import inspect
 import time
+from datetime import datetime, timezone
+from pathlib import Path
 
 DEFAULT_PIPELINE_NAME = 'default'
 
@@ -35,8 +38,12 @@ class RunPipeline(Operator):
 
         prepared_operations = self._prepare_operations(operations, pipeline_name)
 
+        self._begin_run(pipeline_name)
+
         for i, operation_run in enumerate(prepared_operations):
             self._run_operation(operation_run, i + 1, len(prepared_operations))
+
+        self._end_run()
 
         return ret
 
@@ -76,6 +83,7 @@ class RunPipeline(Operator):
             ret.append({
                 'operator_name': operator_name,
                 'operator': operator,
+                'params': operation_params,
                 'exclude': operation_exclude,
                 'context': self._make_operation_context(operation_params, operator_name),
             })
@@ -164,8 +172,114 @@ class RunPipeline(Operator):
 
         self._log(f'[{position}/{total}] running {operator_name}...')
 
+        self._start_operation_record(operator_name, operation_run)
+
         t0 = time.time()
         operator.apply()
         duration = time.time() - t0
 
+        self._end_operation_record(duration)
+
         self._log(f'[{position}/{total}] {operator_name} done (in {int(duration)} s.)')
+
+    def _begin_run(self, pipeline_name):
+        '''Starts recording the run: what is run, when and on what hardware'''
+        self._run_state = {
+            'pipeline': pipeline_name,
+            'status': 'failed',
+            'started_at': self._utc_now(),
+            'started_time': time.time(),
+            'filter': self._get_framesense_argument('filter', ''),
+            'exclude': self._get_framesense_argument('exclude', ''),
+            'skip': self._is_skip(),
+            'collections': [
+                {'id': col['id'], 'path': str(col['attributes'].get('path', ''))}
+                for col in self.context['collections']
+            ],
+            'operations': []
+        }
+
+    def _end_run(self):
+        '''Marks the run as completed, once every operation has run'''
+        self._run_state['status'] = 'completed'
+
+    def _start_operation_record(self, operator_name, operation_run):
+        '''Adds the current operation to the run recording, started with no duration yet'''
+        self._run_state['operations'].append({
+            'operator': operator_name,
+            'params': operation_run.get('params', {}),
+            'exclude': operation_run.get('exclude', ''),
+            'started_at': self._utc_now(),
+            'duration': None,
+            'status': 'running'
+        })
+
+    def _end_operation_record(self, duration):
+        '''Completes the record of the last operation with its measured duration'''
+        operation = self._run_state['operations'][-1]
+        operation['duration'] = duration
+        operation['status'] = 'completed'
+
+    def _after_apply(self):
+        super()._after_apply()
+        # called from a finally clause in apply(), so the manifest is written
+        # even when an operation fails and exits the process
+        self._write_run_manifest()
+
+    def _write_run_manifest(self):
+        '''Writes the run manifest: what was run, when, on what hardware, and how long it took'''
+        run_state = getattr(self, '_run_state', None)
+        if not run_state:
+            return
+
+        manifest = {
+            'pipeline': run_state['pipeline'],
+            'status': run_state['status'],
+            'started_at': run_state['started_at'],
+            'finished_at': self._utc_now(),
+            'duration_seconds': round(time.time() - run_state['started_time'], 2),
+            'filter': run_state['filter'],
+            'exclude': run_state['exclude'],
+            'skip': run_state['skip'],
+            'collections': run_state['collections']
+        }
+        manifest.update(get_run_info(self.context['framesense_folder_path']))
+        manifest['operations'] = [
+            {
+                'operator': op['operator'],
+                'params': op['params'],
+                'exclude': op['exclude'],
+                'started_at': op['started_at'],
+                'duration_seconds': round(op['duration'], 2) if op['duration'] is not None else None,
+                'status': op['status']
+            }
+            for op in run_state['operations']
+        ]
+
+        try:
+            manifest_path = self._get_run_manifest_path()
+            manifest_path.parent.mkdir(parents=True, exist_ok=True)
+            self.write_json(manifest_path, manifest)
+        except OSError as e:
+            self._warn(f'Could not write the run manifest: {e}')
+            return
+
+        self._log(f'Run manifest written to {manifest_path}')
+
+    def _get_run_manifest_path(self):
+        '''Where the run manifest is written: the run_manifest_path parameter when set,
+        otherwise _runs/<pipeline>-<utc timestamp>.json next to the collections file'''
+        custom_path = self.get_param('run_manifest_path', '')
+        collections_parent = self.context['collections_path'].parent
+        if custom_path:
+            manifest_path = Path(custom_path)
+            if not manifest_path.is_absolute():
+                manifest_path = collections_parent / manifest_path
+            return manifest_path
+
+        timestamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+        pipeline_name = self._sluggify(self._run_state['pipeline'])
+        return collections_parent / '_runs' / f'{pipeline_name}-{timestamp}.json'
+
+    def _utc_now(self):
+        return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')

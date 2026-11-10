@@ -10,6 +10,19 @@ Each change is tagged as [major] or [minor].
 
 ### Added
 
+- [major] **run_pipeline**: writes a run manifest under `_runs/` next to the collections file,
+  recording what was run, when, on what hardware (framesense version and git hash, host, gpus,
+  slurm job) and how long each operation took. The manifest is written even when the run fails.
+- [major] **make_pipeline_diagram**: new operator generating a mermaid flowchart of a pipeline
+  (the plain sequence of its operations, or the branched layout declared under the pipeline's
+  `diagram` property: a title caption with the version and run context, titled branches,
+  checks drawn as diamonds in the nodes, a key recording them and the total elapsed and
+  real-time ratio of the run, and links to the operator and model cards), annotated
+  with the model of each operator and the measured durations of the latest run manifest.
+  A diagram node can carry a `link` (a url) shown as a line below its label,
+  with its `link_label` as the link text (e.g. the input node's "data audit" line,
+  linking to the data audit page).
+
 - [major] **detect_subs_tesseract**: new operator detecting the periods of a clip during which
   burned-in subtitles are already visible, by OCRing samples of its bottom band with tesseract,
   and writing them into hard_sub_segments.json alongside the clip.

@@ -110,7 +110,12 @@ Check the README.md under each operator folder for a specification card. (Work i
 #### Pipelines
 
 * **[run_pipeline](operators/run_pipeline/)**:
-    Run a series of operators defined in a pipeline of the collections file
+    Run a series of operators defined in a pipeline of the collections file,
+    and write a run manifest of the run (what was run, when, on what hardware,
+    and how long it took)
+* **[make_pipeline_diagram](operators/make_pipeline_diagram/)**:
+    Generate a mermaid flowchart of a pipeline, annotated with the measured
+    durations of the latest run
 
 #### Segmentation
 

@@ -1,0 +1,129 @@
+{
+    "meta": {
+        "type": "collection",
+        "comment": "BBC Reminiscence Archive (RemArc) worked example: 775 short clips with BBC controlled-vocabulary ground truth (decade, theme). See README.md.",
+        "pipelines": {
+            "remarc": {
+                "operations": [
+                    {
+                        "operator": "clip_full_video",
+                        "notes": "each RemArc item is already a single atomic clip; the full video is the clip"
+                    },
+                    {
+                        "operator": "make_shots_scenedetect",
+                        "notes": "low resource (cpu)"
+                    },
+                    {
+                        "operator": "make_frames_ffmpeg",
+                        "notes": "low resource (cpu)"
+                    },
+                    {
+                        "operator": "scale_frames_sssabet",
+                        "notes": "shot-scale controlled vocabulary (ECS/CS/MS/FS/LS); container with MobileNetV3"
+                    },
+                    {
+                        "operator": "answer_frames_vlm",
+                        "notes": "frame-level questions: description, colour, decade, theme (the benchmark + wiki narrative sources)"
+                    },
+                    {
+                        "operator": "answer_clips_vlm",
+                        "notes": "clip-level (video) questions: ISSA-style structured answer + summary (needs a video-capable engine)"
+                    }
+                ]
+            },
+            "remarc-frames": {
+                "operations": [
+                    {
+                        "operator": "clip_full_video"
+                    },
+                    {
+                        "operator": "make_shots_scenedetect"
+                    },
+                    {
+                        "operator": "make_frames_ffmpeg"
+                    },
+                    {
+                        "operator": "answer_frames_vlm"
+                    }
+                ],
+                "comment": "laptop-friendly tier: no container model, no video to the LLM; runs fully on frames"
+            }
+        },
+        "params": {
+            "make_shots_scenedetect": {
+                "threshold": 27
+            },
+            "answer_frames_vlm": {
+                "frame_filter": "middle",
+                "questions": {
+                    "describe": {
+                        "question": "Describe this film still in one short sentence, in the present tense."
+                    },
+                    "colour": {
+                        "question": "Is this film still in black-and-white, colour, or sepia? Answer with exactly one of: 'black-and-white', 'colour', 'sepia'."
+                    },
+                    "decade": {
+                        "question": "Looking at the technology, clothing, vehicles and visual style, which decade was this film still most likely made in? Answer with exactly one of: 1930s, 1940s, 1950s, 1960s, 1970s, 1980s, 1990s, 2000s."
+                    },
+                    "theme": {
+                        "question": "This image comes from a British archive collection whose items are each classified under one of these eight themes: Animals, Childhood, Events, Leisure, Music, People, Sport, TV and Radio. Which theme best matches what is shown in this film still? Answer with exactly one of the eight themes."
+                    }
+                }
+            },
+            "answer_clips_vlm": {
+                "questions": {
+                    "summary": {
+                        "question": "summarise in two short sentences the content of the video"
+                    },
+                    "remarc": {
+                        "question_MULTILINES": [
+                            "The attached video is a single item from the BBC Reminiscence Archive (RemArc): a collection of short clips from the BBC television and radio archive, 1930s to 2000s.",
+                            "Returns a JSON dictionary with the following keys:",
+                            "* year (the year the clip was made or broadcast, only if certain),",
+                            "* decade (the decade it was most likely made in: one of 1930s, 1940s, 1950s, 1960s, 1970s, 1980s, 1990s, 2000s),",
+                            "* theme (one of: Animals, Childhood, Events, Leisure, Music, People, Sport, TV and Radio - the one that best matches the content),",
+                            "* colour (either: black-and-white, colour, sepia, or colour-and-black-and-white),",
+                            "* setting (in two words maximum, the primary type of environment, such as 'studio', 'street', 'school', 'field'),",
+                            "* people (how many people are visible: 'none', 'one', 'few', 'many'),",
+                            "* summary (one concise sentence summarising the content of the clip),",
+                            "* synopsis (a short paragraph summarising the content of the clip),",
+                            "* keywords (10 key topical or thematic tags for this clip; avoid overly specific tags like place names or people)."
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "data": [
+        {
+            "type": "collection",
+            "id": "remarc",
+            "attributes": {
+                "name": "BBC Reminiscence Archive (RemArc)",
+                "collector": "BBC",
+                "description": "775 short clips from the BBC television and radio archive, 1930s to 2000s, with controlled-vocabulary metadata (decade, theme)",
+                "origin": "https://archive-downloader.bbcrewind.co.uk/",
+                "path": "data/remarc",
+                "annotations_path": "",
+                "filters": {
+                    "decade1930s": "193",
+                    "decade1940s": "194",
+                    "decade1950s": "195",
+                    "decade1960s": "196",
+                    "decade1970s": "197",
+                    "decade1980s": "198",
+                    "decade1990s": "199",
+                    "decade2000s": "200",
+                    "themeAnimals": "Animals",
+                    "themeChildhood": "Childhood",
+                    "themeEvents": "Events",
+                    "themeLeisure": "Leisure",
+                    "themeMusic": "Music",
+                    "themePeople": "People",
+                    "themeSport": "Sport",
+                    "themeTVRadio": "TV&Radio"
+                }
+            }
+        }
+    ]
+}

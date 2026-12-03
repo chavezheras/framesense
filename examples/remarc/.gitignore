@@ -1,0 +1,5 @@
+# dataset (media files are licensed for local use only, never redistributed)
+data/
+
+# local configuration (API keys)
+.env

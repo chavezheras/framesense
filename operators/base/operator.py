@@ -1015,18 +1015,29 @@ class Operator(ABC):
             is_media_video = Path(media_path).suffix in ['.mp4']
             message_content = payload['messages'][0]['content']
             if is_media_video:
-                # TODO: check that API url is local; 
+                # TODO: check that API url is local;
                 # # can't afford to send large video files for every prompt.
 
                 # "video_url" for vllm and sglang, "input_video" for llama-server
-                # video_type = self.get_param('video_type', "video_url")
-                # inference_engine = self.get_param('inference_engine', 'llama-server')
+                # file:// URLs only work when the engine reads files from this machine
+                # (local, collocated engines: vllm, sglang, llama-server).
+                # Any other engine (ollama, arc, openai, a remote gateway, ...)
+                # receives the video as a base64 data URI.
                 inference_engine = self.get_param('inference_engine', 'vllm')
                 video_type = 'input_video' if inference_engine == 'llama-server' else 'video_url'
-                # "file:///cephfs/volumes/hpc_data_prj/dh_issa/ca337d95-d1b7-4efe-bfd9-6bb60ea0df32/issa/workshops/ws1/sample11/234552207.32/234552207.32.mp4"
-                video_url = f"file://{media_path.relative_to(collection_path)}" if inference_engine == 'llama-server' else f"file://{media_path.absolute()}"
-                # TODO: remove that hack for HPC scratch
-                video_url = video_url.replace('/cephfs/volumes/hpc_data_prj/dh_issa/ca337d95-d1b7-4efe-bfd9-6bb60ea0df32/', '/scratch/prj/dh_issa/')
+                # override: video_transport = 'file_url' | 'base64' | 'auto' (default)
+                video_transport = self.get_param('video_transport', 'auto')
+                engine_reads_local_files = inference_engine in ('vllm', 'sglang', 'llama-server')
+                use_base64 = video_transport == 'base64' or (video_transport == 'auto' and not engine_reads_local_files)
+
+                if use_base64:
+                    video_base64 = base64.b64encode(Path(media_path).read_bytes()).decode('utf-8')
+                    video_url = f'data:video/mp4;base64,{video_base64}'
+                else:
+                    # "file:///cephfs/volumes/hpc_data_prj/dh_issa/ca337d95-d1b7-4efe-bfd9-6bb60ea0df32/issa/workshops/ws1/sample11/234552207.32/234552207.32.mp4"
+                    video_url = f"file://{media_path.relative_to(collection_path)}" if inference_engine == 'llama-server' else f"file://{media_path.absolute()}"
+                    # TODO: remove that hack for HPC scratch
+                    video_url = video_url.replace('/cephfs/volumes/hpc_data_prj/dh_issa/ca337d95-d1b7-4efe-bfd9-6bb60ea0df32/', '/scratch/prj/dh_issa/')
                 message_content.insert(0, {
                     "type": video_type,
                     video_type: {

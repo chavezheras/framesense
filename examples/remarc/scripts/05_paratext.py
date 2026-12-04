@@ -120,6 +120,27 @@ def normalize(value, vocab):
     return None
 
 
+def parse_json_answer(value):
+    '''VLM JSON answers typically arrive as strings (sometimes fenced with
+    ```json ... ```); parse them into a dict, or return None. (as in 03)'''
+    if isinstance(value, dict):
+        return value
+    if not isinstance(value, str):
+        return None
+    s = value.strip()
+    if s.startswith('```'):
+        s = s[3:]
+        if s.lower().startswith('json'):
+            s = s[4:]
+        if s.rstrip().endswith('```'):
+            s = s.rstrip()[:-3]
+    try:
+        parsed = json.loads(s.strip())
+        return parsed if isinstance(parsed, dict) else None
+    except json.JSONDecodeError:
+        return None
+
+
 def decade_index(term):
     '''Ordinal position of a decade term, or None.'''
     try:
@@ -169,9 +190,13 @@ def load_item(item_path: Path):
             content = json.loads(answers_json.read_text())
         except json.JSONDecodeError:
             continue
-        for q, entry in content.items():
+        for q, entry in content.get('data', {}).items():  # questions under "data"
             if isinstance(entry, dict) and entry.get('answer') is not None:
-                clips[q] = entry['answer']
+                answer = entry['answer']
+                if q == 'remarc':  # VLM usually returns the JSON as a string
+                    answer = parse_json_answer(answer)
+                if answer is not None:
+                    clips[q] = answer
                 if entry.get('model'):
                     models.add(entry['model'])
     return frames, clips, models
@@ -417,9 +442,8 @@ def render(groundtruth, items, prompts=None):
                     if remarc.get(k) is not None:
                         v = remarc[k]
                         v = json.dumps(v) if isinstance(v, (dict, list)) else str(v)
-                        if k in ('decade', 'theme'):
-                            v += ' ' + check_span(gt[k], v, k)
-                        out.append(f'<br><span class="meta">{k}:</span> {html.escape(v)}')
+                        check = check_span(gt[k], v, k) if k in ('decade', 'theme') else ''
+                        out.append(f'<br><span class="meta">{k}:</span> {html.escape(v)}{check}')
             if clips.get('summary') is not None and not isinstance(clips.get('summary'), dict):
                 out.append(f'<br><span class="meta">summary:</span> {html.escape(clips["summary"])}')
             out.append('</div>')

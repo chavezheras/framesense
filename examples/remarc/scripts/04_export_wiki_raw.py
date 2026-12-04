@@ -65,7 +65,7 @@ def clip_answers(item_path: Path):
             content = json.loads(answers_json.read_text())
         except json.JSONDecodeError:
             continue
-        for q, entry in content.items():
+        for q, entry in content.get('data', {}).items():  # questions under "data"
             if isinstance(entry, dict) and entry.get('answer') is not None:
                 ret[q] = (entry.get('answer'), entry.get('model'))
     return ret

@@ -1,7 +1,7 @@
 ---
 source_url: https://archive-downloader.bbcrewind.co.uk/remarc/19761202_Childhood_Toys
-ingested: 2026-12-03
-sha256: e12a93c5fcf3399205f3fe8375a7c53a7cd82558dcc4d12fe35eb352030bf20f
+ingested: 2026-12-04
+sha256: 6bec3c9e7fb329d06e966534969da2b8be53df2d6703a1f31cf01f7b93d17952
 ---
 
 # 19761202_Childhood_Toys
@@ -28,7 +28,23 @@ Model(s): qwen3-vl:8b
 
 ## VLM clip-level answers
 
-(no clip answers yet — run the `remarc` pipeline)
+Model(s): arc:lite
+
+### summary
+
+The video shows a woman in a blue jacket sorting through various toys and board games, including one labeled "Backgammon," while another person is also present in the room. The scene then transitions to an elderly group seated at tables during what appears to be a social gathering or event.
+
+### remarc
+
+- year: 1975
+- decade: 1970s
+- theme: Leisure
+- colour: black-and-white
+- setting: indoor hall
+- people: many
+- summary: A woman sorts through a large pile of donated board games before the scene shifts to an elderly group dining at a charity tea party.
+- synopsis: The footage opens with a young woman sorting through a massive collection of used board games and toys on the floor, handing items like Backgammon to another person nearby. The scene then transitions to a brightly lit hall filled with long tables where numerous older adults are seated, eating and socializing during what appears to be a communal lunch or tea event.
+- keywords: ["charity", "board games", "backgammon", "tea party", "elderly", "community", "donations", "social gathering", "fundraiser"]
 
 ## Shot scales (scale_frames_sssabet, controlled vocabulary)
 

@@ -42,6 +42,27 @@ def normalize(value, vocab):
     return None
 
 
+def parse_json_answer(value):
+    '''VLM JSON answers typically arrive as strings (sometimes fenced with
+    ```json ... ```); parse them into a dict, or return None.'''
+    if isinstance(value, dict):
+        return value
+    if not isinstance(value, str):
+        return None
+    s = value.strip()
+    if s.startswith('```'):
+        s = s[3:]
+        if s.lower().startswith('json'):
+            s = s[4:]
+        if s.rstrip().endswith('```'):
+            s = s.rstrip()[:-3]
+    try:
+        parsed = json.loads(s.strip())
+        return parsed if isinstance(parsed, dict) else None
+    except json.JSONDecodeError:
+        return None
+
+
 def frame_predictions(item_path: Path):
     '''Collect frame-level answers across all shots; return {question: Counter(values)}'''
     counts = {q: Counter() for q in ['decade', 'theme', 'colour']}
@@ -68,7 +89,8 @@ def clip_predictions(item_path: Path):
             content = json.loads(answers_json.read_text())
         except json.JSONDecodeError:
             continue
-        remarc = content.get('remarc', {}).get('answer', None)
+        data = content.get('data', {})  # questions are nested under "data"
+        remarc = parse_json_answer(data.get('remarc', {}).get('answer', None))
         if isinstance(remarc, dict):
             ret['decade'] = normalize(remarc.get('decade'), DECADES)
             ret['theme'] = normalize(remarc.get('theme'), THEMES)
@@ -77,7 +99,7 @@ def clip_predictions(item_path: Path):
             for k in ['year', 'setting', 'people', 'summary', 'synopsis', 'keywords']:
                 if remarc.get(k) is not None:
                     ret[k] = remarc[k]
-        summary = content.get('summary', {}).get('answer', None)
+        summary = data.get('summary', {}).get('answer', None)
         if isinstance(summary, str) and summary.strip():
             ret['summary_text'] = summary.strip()
     return ret

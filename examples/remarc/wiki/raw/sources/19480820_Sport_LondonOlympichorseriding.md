@@ -1,7 +1,7 @@
 ---
 source_url: https://archive-downloader.bbcrewind.co.uk/remarc/19480820_Sport_LondonOlympichorseriding
-ingested: 2026-12-03
-sha256: c676fee05f995bc627b91e8872c4ea48e424324ea47fa1b3fbed17bd0057941c
+ingested: 2026-12-04
+sha256: aa644e14eb1bd577d888efdfde240b688d770f181dc83402a321e1aa4d334086
 ---
 
 # 19480820_Sport_LondonOlympichorseriding
@@ -28,7 +28,23 @@ Model(s): qwen3-vl:8b
 
 ## VLM clip-level answers
 
-(no clip answers yet — run the `remarc` pipeline)
+Model(s): arc:lite
+
+### summary
+
+A black and white video shows a man riding a horse around an arena, jumping over obstacles. The footage captures various jumps from different angles, with spectators watching in the background.
+
+### remarc
+
+- year: 1948
+- decade: 1940s
+- theme: Sport
+- colour: black-and-white
+- setting: stadium
+- people: many
+- summary: Archival footage of equestrian show jumping competitions at the Olympic Games.
+- synopsis: This black-and-white archival clip features scenes from an equestrian eventing competition, likely from the 1948 London Olympics, showing several riders on horseback skillfully navigating a course by clearing various types of obstacles including rustic log fences and white hurdles in front of large stadium crowds.
+- keywords: ["equestrian", "horse riding", "show jumping", "olympics", "competition", "obstacle course", "archival", "vintage", "bbc", "sport"]
 
 ## Shot scales (scale_frames_sssabet, controlled vocabulary)
 

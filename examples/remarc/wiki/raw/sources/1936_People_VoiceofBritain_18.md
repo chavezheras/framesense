@@ -1,7 +1,7 @@
 ---
 source_url: https://archive-downloader.bbcrewind.co.uk/remarc/1936_People_VoiceofBritain_18
-ingested: 2026-12-03
-sha256: 82cfb4918237caf4a771c96bb9458699cdbbe357b04fbc928055df8eac612874
+ingested: 2026-12-04
+sha256: 26da967f311a90b6766e088ae260222152d3cec011de1a0181a2841690b32986
 ---
 
 # 1936_People_VoiceofBritain_18
@@ -28,7 +28,23 @@ Model(s): qwen3-vl:8b
 
 ## VLM clip-level answers
 
-(no clip answers yet — run the `remarc` pipeline)
+Model(s): arc:lite
+
+### summary
+
+A man enters a bar and sits down at the counter, interacting with other patrons. The scene shifts to show different angles of him drinking and conversing before he exits back into the night.
+
+### remarc
+
+- year: 1945
+- decade: 1940s
+- theme: Leisure
+- colour: black-and-white
+- setting: street
+- people: few
+- summary: A man plays a harmonica on a nighttime street outside a pub.
+- synopsis: In a dimly lit outdoor scene at night, a man wearing a flat cap stands by an entranceway playing a harmonica while another man listens nearby. Interspersed shots show the lively interior of a public house with patrons drinking and talking around tables and at the bar, highlighting the social atmosphere of the era.
+- keywords: ["harmonica", "musician", "pub", "bar", "nightlife", "vintage", "bbc archive", "socializing", "drinking", "street"]
 
 ## Shot scales (scale_frames_sssabet, controlled vocabulary)
 

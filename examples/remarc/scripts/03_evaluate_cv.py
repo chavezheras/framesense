@@ -66,6 +66,7 @@ def parse_json_answer(value):
 def frame_predictions(item_path: Path):
     '''Collect frame-level answers across all shots; return {question: Counter(values)}'''
     counts = {q: Counter() for q in ['decade', 'theme', 'colour']}
+    models = set()
     for frames_json in sorted(item_path.glob('*/shots/*/frames.json')):
         try:
             content = json.loads(frames_json.read_text())
@@ -73,23 +74,33 @@ def frame_predictions(item_path: Path):
             continue
         for frame_data in content.get('data', {}).values():
             for q in counts:
-                answer = frame_data.get(q, {}).get('value', None)
-                term = normalize(answer, DECADES if q == 'decade' else THEMES if q == 'theme'
+                answer = frame_data.get(q, {})
+                if answer.get('model'):
+                    models.add(answer['model'])
+                value = answer.get('value', None)
+                term = normalize(value, DECADES if q == 'decade' else THEMES if q == 'theme'
                                  else ['black-and-white', 'colour', 'sepia'])
                 if term:
                     counts[q][term] += 1
-    return {q: c.most_common(1)[0][0] if c else None for q, c in counts.items()}
+    return {
+        'predictions': {q: c.most_common(1)[0][0] if c else None for q, c in counts.items()},
+        'models': sorted(models),
+    }
 
 
 def clip_predictions(item_path: Path):
     '''Collect clip-level answers; return {question: value}'''
-    ret = {}
+    ret = {'models': set()}
     for answers_json in sorted(item_path.glob('*-full/clip_answers.json')):
         try:
             content = json.loads(answers_json.read_text())
         except json.JSONDecodeError:
             continue
         data = content.get('data', {})  # questions are nested under "data"
+        for q in ('remarc', 'summary'):
+            m = data.get(q, {}).get('model')
+            if m:
+                ret['models'].add(m)
         remarc = parse_json_answer(data.get('remarc', {}).get('answer', None))
         if isinstance(remarc, dict):
             ret['decade'] = normalize(remarc.get('decade'), DECADES)
@@ -131,18 +142,26 @@ def main():
     groundtruth = {i['id']: i for i in json.loads(gt_path.read_text())['items']}
 
     per_item = {}
+    frame_models, clip_models = set(), set()
     for item_id, gt in groundtruth.items():
         item_path = args.out / item_id
-        frames = frame_predictions(item_path) if item_path.exists() else {}
-        clips = clip_predictions(item_path) if item_path.exists() else {}
+        if item_path.exists():
+            frames = frame_predictions(item_path)
+            clips = clip_predictions(item_path)
+            frame_models |= set(frames['models'])
+            clip_models |= clips['models']
+        else:
+            frames, clips = {'predictions': {}, 'models': []}, {'models': set()}
         per_item[item_id] = {
             'groundtruth': {'decade': gt['decade'], 'theme': gt['theme']},
-            'frame': frames,
-            'clip': clips,
+            'frame': frames['predictions'],
+            'clip': {k: v for k, v in clips.items() if k != 'models'},
         }
 
     report = {
         'item_count': len(groundtruth),
+        'frame_models': sorted(frame_models),
+        'clip_models': sorted(clip_models),
         'scores': {},
         'per_item': per_item,
     }
@@ -162,8 +181,17 @@ def main():
             report['scores'][f'{level}.{dim}']['confusion'] = confusion_matrix(pairs, vocab)
 
     # ---------- markdown report ----------
+    frame_m = ', '.join(report['frame_models']) or 'n/a'
+    clip_m = ', '.join(report['clip_models']) or 'n/a'
     md = ['# RemArc VLM vs controlled vocabulary evaluation', '',
-          f"Items: {len(groundtruth)}  |  ground truth: BBC RemArc metadata (decade, theme)", '',
+          f"Items: {len(groundtruth)}  |  ground truth: BBC RemArc metadata (decade, theme)",
+          f'Frame-level model: {frame_m}',
+          f'Clip-level model: {clip_m}',
+          'Note: `arc:*` names are KCL ARC-AI umbrella labels that rotate the '
+          'underlying model without notice; the run-date fingerprint '
+          '(`system_fingerprint`) is recorded in the run manifest. A '
+          'future run may use a different underlying model under the same label.',
+          '',
           '## Scores', '',
           '| level | dimension | accuracy | correct/scored | missing |',
           '|---|---|---|---|---|']

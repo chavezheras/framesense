@@ -31,9 +31,9 @@
                     {
                         "operator": "answer_clips_vlm",
                         "params": {
-                            "model": "qwen3-vl:8b"
+                            "model": "arc:lite"
                         },
-                        "notes": "clip-level (video) questions: ISSA-style structured answer + summary (needs a video-capable engine). The committed run used qwen3-vl:8b via Ollama, which takes no video (Linux); override with ANSWER_CLIPS_VLM_MODEL"
+                        "notes": "clip-level (video) questions: ISSA-style structured answer + summary (needs a video-capable engine). The committed run used arc:lite on the KCL ARC-AI platform (2026-12-04); clips over video_max_mb are 480p/2fps-proxied before upload; override with ANSWER_CLIPS_VLM_MODEL"
                     }
                 ],
                 "diagram": {

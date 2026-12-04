@@ -2,13 +2,15 @@
 flowchart TB
     %% pipeline "remarc" - failed
     %% run 2026-12-03T17:43:07Z on matlazinca (NVIDIA RTX 3000 Ada Generation Laptop GPU)
+    %% clip-level answers: standalone answer_clips_vlm run of 2026-12-04, 29s on KCL ARC-AI (arc:lite);
+    %% the three clips over video_max_mb were 480p/2fps-proxied before upload (gateway body limit)
     input["RemArc sample (100 items, seed 42)<br/><a href='https://archive-downloader.bbcrewind.co.uk/'>BBC RemArc downloader</a>"]
     clip["One clip per item<br/><b>⏱ 24s</b>"]
     shots["Scene detection<br/><b>⏱ 1m 39s</b>"]
     frames["First / middle / last frame per shot<br/><b>⏱ 29s</b>"]
     scale["Shot scale (ECS/CS/MS/FS/LS)<br/><b>⏱ 1m 6s</b>"]
     frames_vlm["Describe, colour, decade, theme<br/>qwen3-vl:8b<br/><b>⏱ 28m 3s</b>"]
-    clips_vlm["Clip summary + structured JSON<br/>qwen3-vl:8b"]
+    clips_vlm["Clip summary + structured JSON<br/>arc:lite<br/><b>⏱ 29s</b><br/><i>3/5 clips 480p/2fps-proxied (video_max_mb=4MB)</i>"]
     eval["Benchmark vs the BBC controlled vocabulary<br/><a href='https://github.com/chavezheras/framesense/blob/example/remarc/examples/remarc/scripts/03_evaluate_cv.py'>03_evaluate_cv.py</a>"]
     wiki["LLM wiki (export + agent ingest)<br/><a href='https://github.com/chavezheras/framesense/blob/example/remarc/examples/remarc/wiki/AGENTS.md'>wiki/AGENTS.md</a>"]
     input --> clip

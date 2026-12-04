@@ -19,8 +19,11 @@ ordinary people and everyday life, portraits, interviews.
 
 ## VLM agreement
 
-0/1 on theme: the VLM mislabelled the item as TV and Radio, apparently
-lured by a studio light in the frame (see the item page).
+Frame tier: 0/1 on theme (TV and Radio — lured by a studio light in the
+frame). Clip tier: 0/1 on theme again, but in a different direction (Leisure
+— the harmonica player and the pub's social atmosphere). Neither tier
+recovers the catalogue's *People* (a portrait of ordinary people); the clip
+tier also slips the decade to the 1940s where the frame tier had it right.
 
 ## Narrative
 

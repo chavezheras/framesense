@@ -19,8 +19,10 @@ growing up, schooling, play, domestic life of the young.
 
 ## VLM agreement
 
-1/1 on theme (Childhood); the decade prediction is off by one (1960s vs the
-catalogue's 1970s).
+Frame tier: 1/1 on theme (Childhood), decade off by one (1960s vs 1970s).
+Clip tier: decade now right (1970s, year 1975), theme now wrong (Leisure) —
+the model reads the toy-sorting and the charity tea party as an activity,
+not the children's material the catalogue curates it for.
 
 ## Narrative
 

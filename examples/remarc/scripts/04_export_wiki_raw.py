@@ -109,20 +109,29 @@ def render_body(item_id, gt, shots, clips):
         if models:
             lines.append(f'Model(s): {", ".join(sorted(models))}')
             lines.append('')
-        for q in ['summary', 'remarc']:
-            if q in clips:
-                value, _ = clips[q]
-                if isinstance(value, dict):
-                    lines.append(f'### {q}')
-                    lines.append('')
-                    for k, v in value.items():
-                        lines.append(f'- {k}: {json.dumps(v) if isinstance(v, (dict, list)) else v}')
-                    lines.append('')
-                else:
-                    lines.append(f'### {q}')
-                    lines.append('')
-                    lines.append(str(value))
-                    lines.append('')
+        remarc = clips['remarc'][0] if 'remarc' in clips and isinstance(clips['remarc'][0], dict) else {}
+        if isinstance(remarc, dict):
+            lines.append('### Structured fields')
+            lines.append('')
+            for k, v in remarc.items():
+                if k not in ('summary', 'synopsis'):
+                    lines.append(f'- {k}: {json.dumps(v) if isinstance(v, (dict, list)) else v}')
+            lines.append('')
+        # the three text levels, in order: one-sentence short summary
+        # (structured answer, tends to be medium-meta-aware: "Archival
+        # footage of..."), the two-sentence long summary (explicit about
+        # actions and characters), then the full-paragraph synopsis
+        levels = [
+            ('short summary', remarc.get('summary') if isinstance(remarc, dict) else None),
+            ('long summary', clips['summary'][0] if 'summary' in clips and not isinstance(clips['summary'][0], dict) else None),
+            ('synopsis', remarc.get('synopsis') if isinstance(remarc, dict) else None),
+        ]
+        for label, value in levels:
+            if value is not None:
+                lines.append(f'### {label}')
+                lines.append('')
+                lines.append(str(value))
+                lines.append('')
     else:
         lines += ['(no clip answers yet — run the `remarc` pipeline)']
         lines.append('')

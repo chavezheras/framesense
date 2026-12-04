@@ -1,7 +1,7 @@
 ---
 source_url: https://archive-downloader.bbcrewind.co.uk/remarc/1936_People_VoiceofBritain_18
 ingested: 2026-12-04
-sha256: 26da967f311a90b6766e088ae260222152d3cec011de1a0181a2841690b32986
+sha256: 3e96df93c70e738b5a8dd38b07fdae0f9cf06f2afb5e827b8fddefd58edc6df5
 ---
 
 # 1936_People_VoiceofBritain_18
@@ -30,11 +30,7 @@ Model(s): qwen3-vl:8b
 
 Model(s): arc:lite
 
-### summary
-
-A man enters a bar and sits down at the counter, interacting with other patrons. The scene shifts to show different angles of him drinking and conversing before he exits back into the night.
-
-### remarc
+### Structured fields
 
 - year: 1945
 - decade: 1940s
@@ -42,9 +38,19 @@ A man enters a bar and sits down at the counter, interacting with other patrons.
 - colour: black-and-white
 - setting: street
 - people: few
-- summary: A man plays a harmonica on a nighttime street outside a pub.
-- synopsis: In a dimly lit outdoor scene at night, a man wearing a flat cap stands by an entranceway playing a harmonica while another man listens nearby. Interspersed shots show the lively interior of a public house with patrons drinking and talking around tables and at the bar, highlighting the social atmosphere of the era.
 - keywords: ["harmonica", "musician", "pub", "bar", "nightlife", "vintage", "bbc archive", "socializing", "drinking", "street"]
+
+### short summary
+
+A man plays a harmonica on a nighttime street outside a pub.
+
+### long summary
+
+A man enters a bar and sits down at the counter, interacting with other patrons. The scene shifts to show different angles of him drinking and conversing before he exits back into the night.
+
+### synopsis
+
+In a dimly lit outdoor scene at night, a man wearing a flat cap stands by an entranceway playing a harmonica while another man listens nearby. Interspersed shots show the lively interior of a public house with patrons drinking and talking around tables and at the bar, highlighting the social atmosphere of the era.
 
 ## Shot scales (scale_frames_sssabet, controlled vocabulary)
 

@@ -19,9 +19,11 @@ news events, weather, incidents, national occasions.
 
 ## VLM agreement
 
-0/1 on theme: the VLM labelled the item Leisure. The sampled middle frame
-shows a quiet misty street with no visible storm damage, so the event-level
-context was simply not in frame.
+Frame tier: 0/1 on theme — the sampled middle frame shows a quiet misty
+street with no visible storm damage, so the event-level context was simply
+not in frame. Clip tier: **1/1** — the whole video carries the flooding and
+sea-wall damage, and the model recovers *Events*. This is the cleanest case
+in the sample of the clip tier fixing a frame-tier sampling failure.
 
 ## Narrative
 
@@ -29,6 +31,8 @@ A single item in the sample, but it is the clearest case in the benchmark of
 a sampling problem rather than a model problem: the item *is* about a
 weather event, yet the one sampled frame carries no trace of it.
 Clip-level answers (when a video-capable engine runs) should be the fix.
+They have now run, and the fix is confirmed: the clip tier calls the item
+*Events* (see [[queries/2026-12-03-vlm-vs-cv-5-item-benchmark]]).
 
 ## Related
 

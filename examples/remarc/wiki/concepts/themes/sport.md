@@ -19,8 +19,8 @@ matches, sporting events, broadcast coverage.
 
 ## VLM agreement
 
-1/1 on theme (Sport); the decade prediction is off by two decades (1960s vs
-the catalogue's 1940s).
+1/1 on theme in both tiers (Sport). Decade: frame tier off by two (1960s);
+clip tier exact (1940s, year 1948 — and its synopsis names the [[1948-london-olympics]]).
 
 ## Narrative
 

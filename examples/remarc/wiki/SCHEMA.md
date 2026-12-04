@@ -60,6 +60,8 @@ decade: 1930s        # ground truth (BBC metadata)
 theme: People         # ground truth (BBC metadata)
 vlc_decade: 1930s     # VLM prediction (frame-level consensus)
 vlc_theme: Childhood  # VLM prediction (frame-level consensus)
+vlc_clip_decade: 1940s  # VLM prediction (clip-level, whole video)
+vlc_clip_theme: Leisure # VLM prediction (clip-level, whole video)
 ```
 
 This dual dating (ground truth vs prediction) is the signature of this wiki:
@@ -142,6 +144,7 @@ One tag per bullet — `scripts/lint.py` reads exactly this list.
 - `evaluation` — benchmark results (VLM vs controlled vocabulary)
 - `pipeline` — a FrameSense run or configuration
 - `query` — a filed investigation or curation request
+- `decision` — a recorded decision (ADR)
 
 Rule: add new tags here before using them on pages.
 

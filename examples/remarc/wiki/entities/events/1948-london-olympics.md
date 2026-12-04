@@ -19,9 +19,16 @@ One item: [[19480820-sport-londonolympichorseriding]] — "Wembley Stadium:
 horse jumping", dated 20 August 1948 (inside the Games period), whose RemArc
 item id itself reads `LondonOlympichorseriding`.
 
-Confidence is medium rather than high: the BBC description does not name the
-Olympics explicitly, and showjumping at Wembley could equally be a
-non-Games horse show. Revisit when more August-1948 items are ingested.
+The clip-level answer (2026-12-04, `arc:lite`) strengthens this: its
+synopsis says "likely from the **1948 London Olympics**" and its structured
+fields return `year: 1948`. The model reached the same conclusion from the
+media alone, without seeing the item id or the catalogue.
+
+Confidence is medium rather than high: the BBC description still does not
+name the Olympics explicitly, and showjumping at Wembley could equally be a
+non-Games horse show — though two independent lines (the id + the model's
+reading of the footage) now point the same way. Revisit when more
+August-1948 items are ingested.
 
 ## Related
 

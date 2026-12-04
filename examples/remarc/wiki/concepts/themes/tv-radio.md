@@ -19,8 +19,11 @@ Radio* — the corporation's own output, presenters, news, behind the scenes.
 
 ## VLM agreement
 
-1/1 on theme (TV and Radio); the decade prediction is off by two (1970s vs
-the catalogue's 1990s).
+Frame tier: 1/1 on theme (TV and Radio), decade off by two (1970s).
+Clip tier: decade exact (1990s, year 1990 — the broadcast's own opening
+sequence carries the era signal a frame missed), but theme slips to
+*Events*: the model catalogues the *content* of the reports (fire, flood,
+royal) rather than the programme that is the item.
 
 ## Narrative
 

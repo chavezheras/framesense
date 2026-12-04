@@ -131,6 +131,30 @@ The `remarc` pipeline (defined in `examples/remarc/collections.json`):
 A cheaper, laptop-friendly tier with no video-to-LLM step:
 `RUN_PIPELINE_PIPELINE=remarc-frames python3 framesense.py run_pipeline -v`.
 
+**Inference tiers and the clip-level step.** `answer_clips_vlm` sends the
+whole clip to the engine. FrameSense ships the video in two ways
+(`operators/base/operator.py`): engines that read local files
+(`inference_engine: vllm | sglang | llama-server`) get a `file://` URL;
+everything else (Ollama, ARC-AI, any remote gateway) receives the clip as a
+base64 data URI. Override with `video_transport: auto | file_url | base64`.
+
+One gotcha learned the hard way: **Ollama on Linux has no video input.**
+Its OpenAI-compatible endpoint accepts only text, images and audio
+(`video_url` → `400 invalid message format`), and the `videos` field of the
+native API is silently ignored by current Linux builds (video decoding is
+macOS-only in Ollama today). So on a local Ollama box, frame-level steps
+work normally but step 6 fails — for a local run use `remarc-frames`, or
+stop the pipeline early:
+
+```bash
+RUN_PIPELINE_STOP_BEFORE=answer_clips_vlm \
+FRAMESENSE_DOTENV_PATH=examples/remarc/.env RUN_PIPELINE_PIPELINE=remarc \
+    python3 framesense.py run_pipeline -v
+```
+
+Clip-level answers need ARC-AI (the default tier) or a collocated
+vLLM/sglang engine.
+
 Every run writes a **manifest** next to the collections file
 (`_runs/remarc-<utc>.json`): what ran, when, on what hardware,
 how long each operation took, with provenance (FrameSense version,
@@ -158,6 +182,23 @@ VLM columns), per-item detail. Output: `data/remarc/_gt/eval_report.md`
 `humantruth.json` vs `predictions.json` — except the "human truth" here is
 a professional BBC catalogue, so the numbers are stable across workshops.
 
+**First numbers (5-item validation run, 2026-12-03).** Five items
+(seed 42), qwen3-vl:8b via Ollama, one middle frame per shot:
+
+| level | dimension | accuracy |
+|---|---|---|
+| frame | decade | 2/5 (40%) |
+| frame | theme | 3/5 (60%) |
+| clip | decade / theme | n/a — Ollama takes no video (see above) |
+
+Patterns from the confusion matrix: black-and-white footage is dated
+correctly while colour footage is dated one to two decades *early*;
+single-frame sampling misses event-level themes (1957 gales → `Leisure`)
+and studio lighting pulls *People* footage towards *TV and Radio*.
+Full report: `data/remarc/_gt/eval_report.md`; the benchmark is also filed
+in the wiki as `wiki/queries/2026-12-03-vlm-vs-cv-5-item-benchmark.md`.
+Treat n=5 as a smoke test — the default sample is 100 items.
+
 **Reading the results:** the VLM has *never seen* the controlled vocabulary
 as labels — it guesses decade from clothing/technology/visual style and
 theme from content. The confusion matrix shows *where* the vocabulary
@@ -184,6 +225,12 @@ The agent creates the item pages (`entities/items/`), the theme and decade
 aggregation pages (`concepts/`), and person/event pages as they recur —
 per the operating manual in `wiki/AGENTS.md`. Open `wiki/` in **Obsidian**
 to browse; run `python3 scripts/lint.py` from the wiki folder to health-check.
+
+The wiki in this repository already contains the first ingest: the five
+items of the validation run above, 17 pages in total (item, theme, decade
+and event pages plus the filed benchmark), linting clean. Browse it as-is,
+or delete `entities/`, `concepts/` and `queries/` and re-ingest after your
+own run.
 
 Try a query the agent must answer *from the wiki*:
 
@@ -217,6 +264,7 @@ examples/remarc/
 │   ├── 02_prep_collection.py sample + build the collection + ground truth
 │   ├── 03_evaluate_cv.py     VLM vs controlled vocabulary benchmark
 │   └── 04_export_wiki_raw.py FrameSense outputs → wiki raw sources
+├── _runs/                    run manifests (one per pipeline run)
 ├── data/                     (gitignored)
 │   ├── media/                raw download: 775 mp4 + metadata.csv
 │   └── remarc/               the FrameSense collection + all outputs

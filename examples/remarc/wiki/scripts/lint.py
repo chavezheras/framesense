@@ -38,18 +38,24 @@ def taxonomy_tags():
     """Tags are the backticked names at the start of bullet lines in SCHEMA.md's taxonomy."""
     schema = (ROOT / "SCHEMA.md").read_text()
     section = schema.split("## Tag Taxonomy", 1)[-1].split("\n## ", 1)[0]
-    return set(re.findall(r"^- `([a-z0-9-]+)`", section, re.M))
+    return set(re.findall(r"^- `([^`]+)`", section, re.M))
 
 
 def main():
     problems, warnings = [], []
     allowed = taxonomy_tags()
 
-    pages = {}
+    pages = {}            # stem -> path
+    path_to_page = {}     # wiki-root-relative path (no .md) -> path
     for d in WIKI_DIRS:
         for p in (ROOT / d).rglob("*.md"):
             if p.stem not in SKIP_NAMES and "_archive" not in p.parts:
                 pages[p.stem] = p
+                path_to_page[str(p.relative_to(ROOT).with_suffix(""))] = p
+
+    def link_resolves(target):
+        # bare [[stem]] or path-form [[concepts/themes/theme]] both resolve
+        return target in pages or target in path_to_page
 
     index_text = (ROOT / "index.md").read_text() if (ROOT / "index.md").exists() else ""
     inbound = {name: 0 for name in pages}
@@ -73,7 +79,7 @@ def main():
             target = target.strip()
             if target in pages:
                 inbound[target] += 1
-            else:
+            elif not link_resolves(target):
                 problems.append(f"{rel}: broken wikilink [[{target}]]")
         if len(links) < 2:
             warnings.append(f"{rel}: fewer than 2 outbound wikilinks")

@@ -85,29 +85,59 @@ sha256: <hash of the body only, not the frontmatter>
 ## Tag Taxonomy
 
 **The taxonomy is closed.** Add a tag here *before* using it on a page.
+One tag per bullet — `scripts/lint.py` reads exactly this list.
 
-Ground truth (from BBC metadata — one per item):
-- `decade:1930s` … `decade:2000s` — the BBC-catalogued decade
-- `theme:animals`, `theme:childhood`, `theme:events`, `theme:leisure`,
-  `theme:music`, `theme:people`, `theme:sport`, `theme:tv-radio` — the BBC-catalogued theme
-- `media:video`, `media:image`, `media:audio` — item media type
+### Ground truth (BBC metadata)
 
-VLM-observed (predictions, always paired with the ground-truth tags):
-- `vlc-colour:black-and-white`, `vlc-colour:colour`, `vlc-colour:sepia`
-- `vlc-setting:studio`, `vlc-setting:street`, `vlc-setting:school`,
-  `vlc-setting:field`, `vlc-setting:home`, `vlc-setting:crowd`,
-  `vlc-setting:landscape`, `vlc-setting:other`
-- `vlc-scale:ecs`, `vlc-scale:cs`, `vlc-scale:ms`, `vlc-scale:fs`, `vlc-scale:ls`
-  (shot scale, from the FrameSense `scale_frames_sssabet` operator)
+- `decade:1930s`
+- `decade:1940s`
+- `decade:1950s`
+- `decade:1960s`
+- `decade:1970s`
+- `decade:1980s`
+- `decade:1990s`
+- `decade:2000s`
+- `theme:animals`
+- `theme:childhood`
+- `theme:events`
+- `theme:leisure`
+- `theme:music`
+- `theme:people`
+- `theme:sport`
+- `theme:tv-radio`
+- `media:video`
+- `media:image`
+- `media:audio`
 
-Entity types — what kind of entity a page describes:
+### VLM-observed (predictions; always paired with the ground-truth tags)
+
+- `vlc-colour:black-and-white`
+- `vlc-colour:colour`
+- `vlc-colour:sepia`
+- `vlc-setting:studio`
+- `vlc-setting:street`
+- `vlc-setting:school`
+- `vlc-setting:field`
+- `vlc-setting:home`
+- `vlc-setting:crowd`
+- `vlc-setting:landscape`
+- `vlc-setting:other`
+- `vlc-scale:ecs` — shot scale, from the `scale_frames_sssabet` operator
+- `vlc-scale:cs`
+- `vlc-scale:ms`
+- `vlc-scale:fs`
+- `vlc-scale:ls`
+
+### Entity types — what kind of entity a page describes
+
 - `item` — a single RemArc archive item (one page per item)
 - `person` — a named person appearing across items (e.g. a presenter, athlete, monarch)
 - `place` — a place named in descriptions
 - `event` — a historical event or occasion (e.g. the 1948 Olympics, VE Day)
 - `broadcast` — a programme or recurring show (e.g. the News)
 
-Meta — what kind of knowledge a page holds:
+### Meta — what kind of knowledge a page holds
+
 - `aggregation` — a page collecting items by theme/decade/attribute
 - `evaluation` — benchmark results (VLM vs controlled vocabulary)
 - `pipeline` — a FrameSense run or configuration

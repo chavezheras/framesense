@@ -45,7 +45,7 @@ def normalize(value, vocab):
 def frame_predictions(item_path: Path):
     '''Collect frame-level answers across all shots; return {question: Counter(values)}'''
     counts = {q: Counter() for q in ['decade', 'theme', 'colour']}
-    for frames_json in sorted(item_path.glob('shots/*/frames.json')):
+    for frames_json in sorted(item_path.glob('*/shots/*/frames.json')):
         try:
             content = json.loads(frames_json.read_text())
         except json.JSONDecodeError:

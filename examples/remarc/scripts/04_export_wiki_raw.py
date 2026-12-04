@@ -85,7 +85,8 @@ def render_body(item_id, gt, shots, clips):
 
     lines += ['## VLM frame-level answers', '']
     if shots:
-        models = {m for s in shots for a in s['answers'].values() for m in [a[1]] if m}
+        models = {m for s in shots for answers in s['answers'].values()
+                  for _, m in answers.values() if m}
         if models:
             lines.append(f'Model(s): {", ".join(sorted(models))}')
             lines.append('')
@@ -158,7 +159,8 @@ def main():
     for item_id in sorted(gt):
         item_path = args.out / item_id
         shots = []
-        for shot_folder in sorted(item_path.glob('shots/*/')):
+        # shots live under the clip folder: <item>/<clip>/shots/<shot>/
+        for shot_folder in sorted(item_path.glob('*/shots/*/')):
             frames_json = shot_folder / 'frames.json'
             if not frames_json.is_file():
                 continue
@@ -176,7 +178,9 @@ def main():
             pass  # metadata-only source is still useful
 
         body = render_body(item_id, gt[item_id], shots, clips)
-        sha = hashlib.sha256(body.encode('utf-8')).hexdigest()
+        # hash convention shared with wiki/scripts/hash_raw.py and lint.py:
+        # SHA-256 of the body with leading/trailing whitespace stripped
+        sha = hashlib.sha256(body.strip().encode('utf-8')).hexdigest()
 
         dest = raw_dir / f'{item_id}.md'
         if dest.is_file():

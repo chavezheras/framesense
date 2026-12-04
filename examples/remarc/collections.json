@@ -29,7 +29,35 @@
                         "operator": "answer_clips_vlm",
                         "notes": "clip-level (video) questions: ISSA-style structured answer + summary (needs a video-capable engine)"
                     }
-                ]
+                ],
+                "diagram": {
+                    "title": "RemArc worked example",
+                    "nodes": [
+                        {"id": "input", "label": "RemArc sample (100 items, seed 42)",
+                         "link": "https://archive-downloader.bbcrewind.co.uk/", "link_label": "BBC RemArc downloader"},
+                        {"id": "clip", "label": "One clip per item", "operator": "clip_full_video"},
+                        {"id": "shots", "label": "Scene detection", "operator": "make_shots_scenedetect"},
+                        {"id": "frames", "label": "First / middle / last frame per shot", "operator": "make_frames_ffmpeg"},
+                        {"id": "scale", "label": "Shot scale (ECS/CS/MS/FS/LS)", "operator": "scale_frames_sssabet"},
+                        {"id": "frames_vlm", "label": "Describe, colour, decade, theme", "operator": "answer_frames_vlm"},
+                        {"id": "clips_vlm", "label": "Clip summary + structured JSON", "operator": "answer_clips_vlm"},
+                        {"id": "eval", "label": "Benchmark vs the BBC controlled vocabulary",
+                         "link": "https://github.com/chavezheras/framesense/blob/example/remarc/examples/remarc/scripts/03_evaluate_cv.py", "link_label": "03_evaluate_cv.py"},
+                        {"id": "wiki", "label": "LLM wiki (export + agent ingest)",
+                         "link": "https://github.com/chavezheras/framesense/blob/example/remarc/examples/remarc/wiki/AGENTS.md", "link_label": "wiki/AGENTS.md"}
+                    ],
+                    "edges": [
+                        ["input", "clip"],
+                        ["clip", "shots"],
+                        ["shots", "frames"],
+                        ["frames", "scale"],
+                        ["scale", "frames_vlm"],
+                        ["frames_vlm", "clips_vlm"],
+                        ["frames_vlm", "eval"],
+                        ["clips_vlm", "eval"],
+                        ["eval", "wiki"]
+                    ]
+                }
             },
             "remarc-frames": {
                 "operations": [

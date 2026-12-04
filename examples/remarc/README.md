@@ -158,8 +158,15 @@ vLLM/sglang engine.
 Every run writes a **manifest** next to the collections file
 (`_runs/remarc-<utc>.json`): what ran, when, on what hardware,
 how long each operation took, with provenance (FrameSense version,
-git hash, GPUs). Generate an annotated diagram with
-`make_pipeline_diagram`.
+git hash, GPUs). This commit includes the validation run's manifest
+(`_runs/remarc-20261203T181449Z.json`) and its annotated diagram
+(`pipeline-remarc.mmd`, measured per-step durations). Regenerate both
+after your own run:
+
+```bash
+FRAMESENSE_DOTENV_PATH=examples/remarc/.env \
+MAKE_PIPELINE_DIAGRAM_PIPELINE=remarc python3 framesense.py make_pipeline_diagram
+```
 
 Useful filters are defined in `collections.json`, e.g.:
 `-f decade1960s`, `-f themeSport`, or combinations
@@ -265,6 +272,7 @@ examples/remarc/
 │   ├── 03_evaluate_cv.py     VLM vs controlled vocabulary benchmark
 │   └── 04_export_wiki_raw.py FrameSense outputs → wiki raw sources
 ├── _runs/                    run manifests (one per pipeline run)
+├── pipeline-remarc.mmd       annotated mermaid diagram of the pipeline
 ├── data/                     (gitignored)
 │   ├── media/                raw download: 775 mp4 + metadata.csv
 │   └── remarc/               the FrameSense collection + all outputs

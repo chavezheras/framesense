@@ -1,0 +1,36 @@
+%%{init: {'securityLevel': 'loose'}}%%
+flowchart TB
+    %% pipeline "remarc" - failed
+    %% run 2026-12-03T17:43:07Z on matlazinca (NVIDIA RTX 3000 Ada Generation Laptop GPU)
+    input["RemArc sample (100 items, seed 42)<br/><a href='https://archive-downloader.bbcrewind.co.uk/'>BBC RemArc downloader</a>"]
+    clip["One clip per item<br/><b>⏱ 24s</b>"]
+    shots["Scene detection<br/><b>⏱ 1m 39s</b>"]
+    frames["First / middle / last frame per shot<br/><b>⏱ 29s</b>"]
+    scale["Shot scale (ECS/CS/MS/FS/LS)<br/><b>⏱ 1m 6s</b>"]
+    frames_vlm["Describe, colour, decade, theme<br/><b>⏱ 28m 3s</b>"]
+    clips_vlm["Clip summary + structured JSON"]
+    eval["Benchmark vs the BBC controlled vocabulary<br/><a href='https://github.com/chavezheras/framesense/blob/example/remarc/examples/remarc/scripts/03_evaluate_cv.py'>03_evaluate_cv.py</a>"]
+    wiki["LLM wiki (export + agent ingest)<br/><a href='https://github.com/chavezheras/framesense/blob/example/remarc/examples/remarc/wiki/AGENTS.md'>wiki/AGENTS.md</a>"]
+    input --> clip
+    clip --> shots
+    shots --> frames
+    frames --> scale
+    scale --> frames_vlm
+    frames_vlm --> clips_vlm
+    frames_vlm --> eval
+    clips_vlm --> eval
+    eval --> wiki
+    click clip "https://github.com/kingsdigitallab/framesense/tree/main/operators/clip_full_video/"
+    click shots "https://github.com/kingsdigitallab/framesense/tree/main/operators/make_shots_scenedetect/"
+    click frames "https://github.com/kingsdigitallab/framesense/tree/main/operators/make_frames_ffmpeg/"
+    click scale "https://github.com/kingsdigitallab/framesense/tree/main/operators/scale_frames_sssabet/"
+    click frames_vlm "https://github.com/kingsdigitallab/framesense/tree/main/operators/answer_frames_vlm/"
+    click clips_vlm "https://github.com/kingsdigitallab/framesense/tree/main/operators/answer_clips_vlm/"
+    classDef title fill:#263238,stroke:#263238,color:#ECEFF1
+    title["<b>RemArc worked example</b><br/>run 2026-12-03T17:43:07Z on matlazinca (NVIDIA RTX 3000 Ada Generation Laptop GPU)"]
+    class title title
+    title ~~~ input
+    classDef key fill:#ECEFF1,stroke:#90A4AE
+    legend["⏱ total elapsed: 31m 42s"]
+    class legend key
+    wiki ~~~ legend

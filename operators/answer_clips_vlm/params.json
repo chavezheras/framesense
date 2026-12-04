@@ -13,6 +13,8 @@
     "filter_questions": "",
     "video_tokens": "12k",
     "max_fps": 2.0,
+    "video_max_mb": 4.0,
+    "video_proxy_height": 480,
     "questions": {
         "summary": {
             "question": "summarise in two short sentences the content of the video"

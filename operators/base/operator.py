@@ -922,6 +922,44 @@ class Operator(ABC):
 
         return ret
 
+    def _video_bytes_for_upload(self, media_path:Path):
+        '''Video bytes for a base64 upload to a remote engine.
+
+        Remote gateways cap the request body size (the ARC-AI LiteLLM
+        gateway rejects ~7 MB payloads with 413), so when the source clip
+        would exceed video_max_mb it is re-encoded on the fly into a small
+        proxy (video_proxy_height, max_fps, no audio) - the same strategy
+        the ISSA workshops used with pocket proxies. The collocated file://
+        transport never goes through this path.
+        '''
+        # Threshold on the *source* size. base64 inflates ~4/3, so 4 MB raw
+        # -> ~5.3 MB body, kept safely under remote-gateway body limits
+        # (the ARC-AI LiteLLM gateway accepted a 7.4 MB body, 413 above it).
+        video_max_mb = float(self.get_param('video_max_mb', 4.0))
+        size_mb = media_path.stat().st_size / 1024 / 1024
+        if size_mb <= video_max_mb:
+            return media_path.read_bytes()
+        proxy_h = int(self.get_param('video_proxy_height', 480))
+        max_fps = float(self.get_param('max_fps', 2.0))
+        self._log(f'Video {size_mb:.1f} MB exceeds video_max_mb ({video_max_mb:.0f}); '
+                  f'transcoding a {proxy_h}p/{max_fps}fps proxy for upload')
+        import tempfile
+        with tempfile.NamedTemporaryFile(suffix='.mp4', delete=False) as tmp:
+            proxy_path = Path(tmp.name)
+        try:
+            subprocess.run(
+                ['ffmpeg', '-y', '-loglevel', 'error', '-i', str(media_path),
+                 '-vf', f'scale=-2:{proxy_h}', '-r', f'{max_fps:g}',
+                 '-c:v', 'libx264', '-crf', '30', '-preset', 'veryfast', '-an',
+                 str(proxy_path)],
+                check=True, capture_output=True)
+            return proxy_path.read_bytes()
+        except (subprocess.CalledProcessError, OSError) as e:
+            self._log(f'WARNING: proxy transcoding failed ({e}); uploading the original')
+            return media_path.read_bytes()
+        finally:
+            proxy_path.unlink(missing_ok=True)
+
     def send_prompt_to_openai_api_from_params(self, media_path:Path=None, collection_path:Path=None):
         '''
             media_path: path to an image or a video (mp4)
@@ -1042,7 +1080,8 @@ class Operator(ABC):
                 use_base64 = video_transport == 'base64' or (video_transport == 'auto' and not engine_reads_local_files)
 
                 if use_base64:
-                    video_base64 = base64.b64encode(Path(media_path).read_bytes()).decode('utf-8')
+                    video_bytes = self._video_bytes_for_upload(Path(media_path))
+                    video_base64 = base64.b64encode(video_bytes).decode('utf-8')
                     video_url = f'data:video/mp4;base64,{video_base64}'
                 else:
                     # "file:///cephfs/volumes/hpc_data_prj/dh_issa/ca337d95-d1b7-4efe-bfd9-6bb60ea0df32/issa/workshops/ws1/sample11/234552207.32/234552207.32.mp4"

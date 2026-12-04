@@ -213,7 +213,42 @@ breaks down for the model (e.g. `Leisure` vs `Sport`, `1950s` vs `1960s`),
 which is the interesting research output: controlled vocabularies are not
 just for humans.
 
-## 7. Build the wiki
+## 7. Paratext: human vs machine, side by side
+
+```bash
+python3 scripts/05_paratext.py
+```
+
+A deterministic, self-contained HTML page (`eval/paratext.html`, no JS,
+no external assets, committed to the repository): one card per item with
+two columns — the **BBC catalogue** on the left (decade, theme, official
+description, © BBC) and the **VLM record** on the right (per-frame
+answers and shot scales, ✓ ≈ ≠ against the catalogue — match, one
+decade off, mismatch — and clip answers when they exist). It is the
+ad hoc "Paratext" comparison from the ISSA workshops, adapted here: the
+human annotation and the machine annotation read as one continuous
+paratext, so biases (studio light → *TV and Radio*, missing storm
+damage → *Leisure*) are visible at a glance.
+
+The top of the page carries:
+
+- the **prompts sent to the model**, verbatim from `collections.json`
+  (frame-level and clip-level question sets), so the benchmark is
+  reproducible and the vocabulary-in-prompt setup is explicit;
+- a short note on **which accuracy metrics to report**: decade is an
+  ordered scale, so the table adds a ±1-decade tolerance row and the
+  mean absolute error in decades; theme is nominal, so the confusion
+  matrix (in §6) is the primary diagnostic; F1 only earns a place as
+  macro-F1 if the 100-item sample turns out class-imbalanced.
+
+This is a *static* page, deliberately: the RemArc licence forbids
+embedding or redistributing the media, and the page is a committed
+deliverable rather than a review server (the ISSA workshop used the
+interactive, server-based Paratext review tool with video tracks).
+Regenerate after every run; it picks up clip-level answers automatically
+once a video-capable engine has produced them.
+
+## 8. Build the wiki
 
 ```bash
 python3 scripts/04_export_wiki_raw.py
@@ -244,7 +279,7 @@ Try a query the agent must answer *from the wiki*:
 > Which items show school life in the 1940s? Cite item pages.
 > Curation request: ten clips for a mini essay on "growing up as a woman in the 60s".
 
-## 8. Re-running with a different dataset
+## 9. Re-running with a different dataset
 
 The pattern generalises: anything that is (a) a folder of media files,
 (b) a metadata file with a controlled vocabulary, and (c) obtainable under
@@ -270,7 +305,9 @@ examples/remarc/
 ├── scripts/
 │   ├── 02_prep_collection.py sample + build the collection + ground truth
 │   ├── 03_evaluate_cv.py     VLM vs controlled vocabulary benchmark
-│   └── 04_export_wiki_raw.py FrameSense outputs → wiki raw sources
+│   ├── 04_export_wiki_raw.py FrameSense outputs → wiki raw sources
+│   └── 05_paratext.py        human vs machine annotations, side by side
+├── eval/                     paratext.html (generated, committed)
 ├── _runs/                    run manifests (one per pipeline run)
 ├── pipeline-remarc.mmd       annotated mermaid diagram of the pipeline
 ├── data/                     (gitignored)

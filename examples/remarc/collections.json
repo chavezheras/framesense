@@ -23,15 +23,22 @@
                     },
                     {
                         "operator": "answer_frames_vlm",
-                        "notes": "frame-level questions: description, colour, decade, theme (the benchmark + wiki narrative sources)"
+                        "params": {
+                            "model": "qwen3-vl:8b"
+                        },
+                        "notes": "frame-level questions: description, colour, decade, theme (the benchmark + wiki narrative sources). The committed run used qwen3-vl:8b via Ollama; override with ANSWER_FRAMES_VLM_MODEL (e.g. arc:lite)"
                     },
                     {
                         "operator": "answer_clips_vlm",
-                        "notes": "clip-level (video) questions: ISSA-style structured answer + summary (needs a video-capable engine)"
+                        "params": {
+                            "model": "qwen3-vl:8b"
+                        },
+                        "notes": "clip-level (video) questions: ISSA-style structured answer + summary (needs a video-capable engine). The committed run used qwen3-vl:8b via Ollama, which takes no video (Linux); override with ANSWER_CLIPS_VLM_MODEL"
                     }
                 ],
                 "diagram": {
                     "title": "RemArc worked example",
+                    "watch_time_hours": 0.0623,
                     "nodes": [
                         {"id": "input", "label": "RemArc sample (100 items, seed 42)",
                          "link": "https://archive-downloader.bbcrewind.co.uk/", "link_label": "BBC RemArc downloader"},

@@ -7,8 +7,8 @@ flowchart TB
     shots["Scene detection<br/><b>⏱ 1m 39s</b>"]
     frames["First / middle / last frame per shot<br/><b>⏱ 29s</b>"]
     scale["Shot scale (ECS/CS/MS/FS/LS)<br/><b>⏱ 1m 6s</b>"]
-    frames_vlm["Describe, colour, decade, theme<br/><b>⏱ 28m 3s</b>"]
-    clips_vlm["Clip summary + structured JSON"]
+    frames_vlm["Describe, colour, decade, theme<br/>qwen3-vl:8b<br/><b>⏱ 28m 3s</b>"]
+    clips_vlm["Clip summary + structured JSON<br/>qwen3-vl:8b"]
     eval["Benchmark vs the BBC controlled vocabulary<br/><a href='https://github.com/chavezheras/framesense/blob/example/remarc/examples/remarc/scripts/03_evaluate_cv.py'>03_evaluate_cv.py</a>"]
     wiki["LLM wiki (export + agent ingest)<br/><a href='https://github.com/chavezheras/framesense/blob/example/remarc/examples/remarc/wiki/AGENTS.md'>wiki/AGENTS.md</a>"]
     input --> clip
@@ -31,6 +31,6 @@ flowchart TB
     class title title
     title ~~~ input
     classDef key fill:#ECEFF1,stroke:#90A4AE
-    legend["⏱ total elapsed: 31m 42s"]
+    legend["⏱ total elapsed: 31m 42s - 0.1× realtime (0.0623h of content)"]
     class legend key
     wiki ~~~ legend

@@ -950,7 +950,13 @@ class Operator(ABC):
         reasoning_effort = self.get_param('reasoning_effort', 'none')
         is_thinking = reasoning_effort not in ['none', '', 'off', '0', None, 0, False]
         top_k = self.get_param('top_k', 20) # model only considers the top_k most likely next tokens        
-       
+        inference_engine = self.get_param('inference_engine', 'vllm')
+        # Only collocated vLLM-family engines consume the video pre-processor
+        # knobs (token budget, fps, backend). Remote gateways (Ollama, ARC-AI,
+        # ...) run their own pre-processing and reject per-request
+        # mm_processor_kwargs, so those fields are only sent to vllm/sglang.
+        engine_takes_video_knobs = inference_engine in ('vllm', 'sglang')
+        
         # https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
         
         video_processor_options =  {
@@ -988,27 +994,32 @@ class Operator(ABC):
             'enable_thinking': is_thinking,
 
             'stream': False,  # Set to False to get a single JSON response
-            
+        }
+
+        # vLLM/sglang-only: video pre-processor knobs. Remote gateways
+        # (Ollama, ARC-AI, ...) run their own pre-processing and reject a
+        # per-request mm_processor_kwargs, so these are only attached for
+        # collocated vllm/sglang engines.
+        if engine_takes_video_knobs:
             # Ignored by vllm (as confirmed by its DEBUG log)
-            'extra_body': {
-                "separate_reasoning": True, # qwen, same as --reasoning-parser qwen3 
+            payload['extra_body'] = {
+                "separate_reasoning": True, # qwen, same as --reasoning-parser qwen3
                 "include_reasoning": False, # opposite of separate_reasoning but for vllm
                 "top_k": top_k, # here for vllm
                 # for qwen3.5+ video understanding, see Qwen3.5 card; for vllm but TODO: check for sglang
                 "mm_processor_kwargs": video_processor_options,
-            },
-            "mm_processor_kwargs": video_processor_options,
-            "media_io_kwargs": {
+            }
+            payload["mm_processor_kwargs"] = video_processor_options
+            payload["media_io_kwargs"] = {
                 "video": {
-                    "fps": float(self.get_param('max_fps', 1.0)), 
-                    "num_frames": -1, 
+                    "fps": float(self.get_param('max_fps', 1.0)),
+                    "num_frames": -1,
                     "max_frames": 15000, # number of seconds in the video (to support 1 fps): 8100-135m, 5400-90m, 3600-60m
                     # "max_frames": 768, # vllm/qwen default
                     "backend": "torchcodec", # vllm's default is opencv, which can segfault on 2^31-big video
                     "seek_mode": "exact", # exact|approximate; approximate would use info from headers
                 }
-            },
-        }
+            }
 
         # Attach media to payload
         if media_path:

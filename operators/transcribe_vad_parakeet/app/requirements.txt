@@ -1,6 +1,9 @@
 #torch==2.7.1
 #numpy==2.1.1
-nemo_toolkit[asr]
+# NeMo 2.x line: 3.0 rewrote the packaging (no nemo_asr module, which the processor imports)
+nemo_toolkit[asr]==2.7.3
+# latest torch whose CUDA toolkit (13.0) fits driver 580; 2.15 needs CUDA 13.2
+torch==2.14.0
 megatron-core
 flask
 cuda-python

@@ -198,6 +198,90 @@ Useful filters are defined in `collections.json`, e.g.:
 `-f decade1960s`, `-f themeSport`, or combinations
 (`-f 'decade1960s|decade1970s'`).
 
+**The base perception layer: a sound pipeline (`remarc-perception`).**
+The `remarc` pipeline above is the *clip* tier — it watches the video and
+answers questions. The perception layer is the foundation the scaffolded
+machine (section 9) builds on: it gives the machine a base sense of the
+item's *sound* — the words that are spoken and the acoustic scene around
+them. It is a separate pipeline, also defined in `collections.json`:
+
+| # | operator | what it does |
+|---|---|---|
+| 1 | `clip_full_video` | each RemArc item is one atomic clip |
+| 2 | `extract_sound_ffmpeg` | mp4 → mono 16 kHz wav |
+| 3 | `detect_speech_vad` | Silero VAD (cpu container) → `voice_segments.json`; keeps the ASR from hallucinating on long silences |
+| 4 | `transcribe_vad_parakeet` | NVIDIA parakeet-tdt-0.6b-v3 (container service, gpu) → `transcription.json` |
+| 5 | `transcription_vad_sub` | human-readable SRT from the VAD-gated transcription |
+| 6 | `answer_clips_moss_audio` | **the sound sense** — MOSS-Audio 8B-Instruct → `sound_answers.json` |
+
+Two of the three base senses live here. **Transcription** is the
+VAD-gated ASR chain (steps 2–5): fully laptop-local, no remote endpoint.
+**Sound** is step 6, which asks an audio understanding LLM
+([MOSS-Audio 8B-Instruct](https://huggingface.co/OpenMOSS-Team/MOSS-Audio-8B-Instruct))
+to describe the acoustic scene — *what is being said, any music, the
+ambient sound* — plus a structured `remarc_sound` answer (environment,
+setting, sounds, speech, music, summary). The third sense, the *visual*
+one (frame + clip descriptions), is the `remarc` pipeline above.
+
+Step 6 needs the MOSS-Audio endpoint up: the 8B-Instruct weights are
+18.1 GB in bf16, so the working VRAM is ~18–20 GB — an A100 40 GB node
+runs it comfortably, a 24 GB card just fits, and anything under ~20 GB
+won't take it without quantisation. It therefore runs on a GPU node
+(in this example the KCL HPC, not the laptop). Steps 2–5 run on the
+laptop regardless. The pipeline ships with `audio_transport: base64`,
+because that endpoint is remote — the 16 kHz mono wav (a few MB per
+clip) is uploaded per request as a base64 data URI.
+
+Run the local half (clips → sound → VAD → ASR → SRT), stopping before the
+MOSS step:
+
+```bash
+RUN_PIPELINE_STOP_BEFORE=answer_clips_moss_audio \
+FRAMESENSE_DOTENV_PATH=examples/remarc/.env RUN_PIPELINE_PIPELINE=remarc-perception \
+    python3 framesense.py run_pipeline -v
+```
+
+Then, with the MOSS-Audio endpoint up (see the HPC setup block in
+`.env.example`), point `ANSWER_CLIPS_MOSS_AUDIO_API_BASE` at it and run the
+full `remarc-perception` pipeline to add the sound sense. The first run
+builds the `detect_speech_vad` and `transcribe_vad_parakeet` container
+images on demand (the parakeet image is the long pole), and the parakeet
+weights (~1.2 GB) download to `hf_cache` on first use.
+The perception-layer run is annotated in `pipeline-remarc-perception.mmd`
+(measured per-step durations; the MOSS node shows no timing until it runs).
+
+**Perception-layer gotchas (learned the hard way).**
+
+- **Parakeet pins** (`operators/transcribe_vad_parakeet/app/requirements.txt`):
+  `nemo_toolkit[asr]==2.7.3` — NeMo 3.0 rewrote the packaging and dropped
+  the `nemo_asr` module layout the processor imports; `torch==2.14.0` —
+  the newest torch whose CUDA toolkit (13.0) fits modern laptop drivers
+  (580.x); torch 2.15 needs CUDA 13.2.
+- **Docker bridge vs campus VPN**: if all container traffic suddenly
+  blackholes (docker pulls stall, the container service unreachable),
+  check that the VPN isn't routing a range that overlaps Docker's
+  default bridge `172.17.0.0/16`. Give Docker its own bridge in
+  `/etc/docker/daemon.json` (here: `"bip": "192.168.64.1/20"`) and
+  public DNS, so the bridge never collides with the VPN.
+- **`direct_child_only` in the clip-level sound operators**: after the
+  clip tier has run, each clip folder also contains the leftover
+  `shots/NNN/shot.mp4` files from scene detection, and the operators'
+  "pick the biggest video file in the clip folder" resolution is
+  recursive — it grabbed a shot instead of the clip's full video. The
+  sound/VAD/ASR/answer operators therefore resolve the clip with
+  `_get_video_file_path(..., direct_child_only=True)`.
+- **Docker image rebuilds**: `_build_container_image()`'s docker branch
+  now skips the build when the image is newer than the Dockerfile
+  (mirroring the singularity branch) — otherwise every pipeline run
+  rebuilt the parakeet image from scratch.
+- **MOSS-Audio VRAM**: the 8B-Instruct is 18.1 GB of bf16 weights, so
+  ~18–20 GB of working VRAM per GPU. A 40 GB card (A100) is comfortable,
+  a 24 GB card (RTX 6000 Ada) fits tightly (short contexts, batch 1),
+  and anything under ~20 GB needs quantisation. The audio itself is
+  tiny (a 16 kHz mono wav of a ~1-min clip is ~2 MB), so one clip per
+  request over base64 is cheap; the weights are the only heavy asset,
+  and they are downloaded once.
+
 ## 6. Evaluate the VLM against the controlled vocabulary
 
 ```bash
@@ -345,10 +429,11 @@ intermediate results visible at every step:
    a single frame misses — for a fraction of a minute of compute per
    clip. The 413/proxy story in §5 is what "longer videos" costs in
    engineering: a visible, controllable transcode before upload.
-3. **Audio.** Local Ollama exposes speech endpoints (transcription),
-   so the audio track can be added to the pipeline next: news bulletins
-   name their own decade, weather reports and dialogue carry context no
-   visual can.
+3. **Audio.** The `remarc-perception` pipeline (§5): a VAD-gated
+   transcription chain (Silero VAD → parakeet ASR → SRT, all
+   laptop-local) plus an acoustic-scene sense from MOSS-Audio 8B
+   (remote GPU). News bulletins name their own decade, weather
+   reports and dialogue carry context no visual can.
 4. **Human + machine fusion in the wiki.** The annotation review page
    and the wiki are the seam where the two annotations become one
    queryable text-space — the path to *parametric exploration* (filter
@@ -376,7 +461,9 @@ showing the intermediate results. And the perception test is only the
 The wiki sits between passes 2 and 3: it is where the fused annotation
 becomes queryable, and where pass-3 sources are filed as further raw
 sources. Passes 2–3 are not built yet; what is committed is pass 1
-plus the clip tier, so this scaffold itself is the roadmap.
+plus the clip tier and the base perception layer (two of its three
+senses — visual and transcription — verified, the sound sense wired
+and waiting on its endpoint), so this scaffold itself is the roadmap.
 
 ## 10. Re-running with a different dataset
 
@@ -398,7 +485,7 @@ the pipeline, the benchmark and the wiki are the same.*
 ```
 examples/remarc/
 ├── README.md                 this file
-├── .env.example              inference backend tiers (ARC-AI / Ollama)
+├── .env.example              inference backend tiers (ARC-AI / Ollama / MOSS-Audio)
 ├── .env                      your copy (gitignored; API keys)
 ├── collections.json          collection + pipelines + question sets
 ├── scripts/
@@ -408,7 +495,8 @@ examples/remarc/
 │   └── 05_review.py          human vs machine annotations, side by side
 ├── eval/                     review.html (generated, committed)
 ├── _runs/                    run manifests (one per pipeline run)
-├── pipeline-remarc.mmd       annotated mermaid diagram of the pipeline
+├── pipeline-remarc.mmd       annotated mermaid diagram of the clip-tier pipeline
+├── pipeline-remarc-perception.mmd  annotated mermaid diagram of the sound pipeline
 ├── data/                     (gitignored)
 │   ├── media/                raw download: 775 mp4 + metadata.csv
 │   └── remarc/               the FrameSense collection + all outputs

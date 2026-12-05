@@ -82,6 +82,59 @@
                     }
                 ],
                 "comment": "laptop-friendly tier: no container model, no video to the LLM; runs fully on frames"
+            },
+            "remarc-perception": {
+                "operations": [
+                    {
+                        "operator": "clip_full_video",
+                        "notes": "each RemArc item is already a single atomic clip; the full video is the clip"
+                    },
+                    {
+                        "operator": "extract_sound_ffmpeg",
+                        "notes": "mp4 -> mono 16 kHz wav (the sound input for VAD, ASR and MOSS-Audio)"
+                    },
+                    {
+                        "operator": "detect_speech_vad",
+                        "notes": "Silero VAD (cpu container) -> voice_segments.json; guards the ASR against hallucinating on long silences"
+                    },
+                    {
+                        "operator": "transcribe_vad_parakeet",
+                        "notes": "NVIDIA parakeet-tdt-0.6b-v3 (container service, gpu) -> transcription.json"
+                    },
+                    {
+                        "operator": "transcription_vad_sub",
+                        "notes": "human-readable SRT subtitles from the VAD-gated transcription"
+                    },
+                    {
+                        "operator": "answer_clips_moss_audio",
+                        "params": {
+                            "audio_transport": "base64"
+                        },
+                        "notes": "sound sense: MOSS-Audio 8B-Instruct via the OpenMOSS SGLang fork on the KCL HPC -> sound_answers.json. The endpoint is remote, so the audio goes up as a base64 data URI (audio_transport). Override the endpoint with ANSWER_CLIPS_MOSS_AUDIO_API_BASE / _API_KEY"
+                    }
+                ],
+                "diagram": {
+                    "title": "RemArc base perception layer",
+                    "watch_time_hours": 0.0623,
+                    "nodes": [
+                        {"id": "input", "label": "RemArc sample (100 items, seed 42)",
+                         "link": "https://archive-downloader.bbcrewind.co.uk/", "link_label": "BBC RemArc downloader"},
+                        {"id": "clip", "label": "One clip per item", "operator": "clip_full_video"},
+                        {"id": "sound", "label": "Mono 16 kHz wav", "operator": "extract_sound_ffmpeg"},
+                        {"id": "vad", "label": "Voice segments (Silero VAD)", "operator": "detect_speech_vad"},
+                        {"id": "asr", "label": "Transcription (parakeet-0.6b)", "operator": "transcribe_vad_parakeet"},
+                        {"id": "sub", "label": "SRT subtitles", "operator": "transcription_vad_sub"},
+                        {"id": "sound_vlm", "label": "Acoustic scene (MOSS-Audio 8B)", "operator": "answer_clips_moss_audio"}
+                    ],
+                    "edges": [
+                        ["input", "clip"],
+                        ["clip", "sound"],
+                        ["sound", "vad"],
+                        ["vad", "asr"],
+                        ["asr", "sub"],
+                        ["sound", "sound_vlm"]
+                    ]
+                }
             }
         },
         "params": {
@@ -102,6 +155,25 @@
                     },
                     "theme": {
                         "question": "This image comes from a British archive collection whose items are each classified under one of these eight themes: Animals, Childhood, Events, Leisure, Music, People, Sport, TV and Radio. Which theme best matches what is shown in this film still? Answer with exactly one of the eight themes."
+                    }
+                }
+            },
+            "answer_clips_moss_audio": {
+                "questions": {
+                    "sound_scene": {
+                        "question": "summarise in two short sentences what is audible in this recording: speech, music, and the ambient or background sound"
+                    },
+                    "remarc_sound": {
+                        "question_MULTILINES": [
+                            "The attached audio is the sound channel of a single item from the BBC Reminiscence Archive (RemArc): a collection of short clips from the BBC television and radio archive, 1930s to 2000s.",
+                            "Returns a JSON dictionary with the following keys:",
+                            "* environment (either: indoor, outdoor, indoor-and-outdoor, or unclear),",
+                            "* setting (in two words maximum, the primary type of environment suggested by the sound, such as 'studio', 'street', 'stadium', 'pub'),",
+                            "* sounds (up to five distinct non-speech sounds heard, as short noun phrases, such as 'ocean waves', 'crowd cheering', 'seagulls'),",
+                            "* speech (how many distinct voices are audible: 'none', 'one', 'few', 'many'),",
+                            "* music (either 'none', or a short description of the music heard),",
+                            "* summary (one concise sentence summarising what is audible in the clip)."
+                        ]
                     }
                 }
             },

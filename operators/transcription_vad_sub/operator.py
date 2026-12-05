@@ -52,7 +52,7 @@ class TranscriptionVADSub(Operator):
                     for clip_folder_path in sorted(video_folder_path.iterdir()):
                         # do not process the folders of subtitled clips created by sub_clips_ffmpeg
                         if clip_folder_path.is_dir() and not clip_folder_path.name.endswith(SUB_SUFFIX):
-                            clip_path = self._get_video_file_path(clip_folder_path)
+                            clip_path = self._get_video_file_path(clip_folder_path, direct_child_only=True)
                             if clip_path:
                                 outcome, dropped_counts = self._write_srt(clip_path)
                                 if outcome:

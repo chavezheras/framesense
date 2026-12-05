@@ -1,0 +1,71 @@
+# answer_clips_moss_audio
+
+## Input
+
+* clip sound files (e.g. `gotdfather/00.00.03-62/00.00.03-62.wav`,
+output of [extract_sound_ffmpeg](../extract_sound_ffmpeg/))
+* a set of questions
+
+## Output
+
+* answers in a json file `sound_answers.json` placed alongside each clip
+
+## Method
+
+Uses MOSS-Audio, an audio understanding LLM, behind an
+OpenAI-compatible inference engine. The reference engine is the
+[OpenMOSS SGLang fork](https://github.com/OpenMOSS/sglang/tree/moss-audio)
+(branch `moss-audio`), which serves `/v1/chat/completions` with
+`audio_url` content parts:
+
+```bash
+git clone -b moss-audio https://github.com/OpenMOSS/sglang.git
+cd sglang
+pip install -e "python[all]"
+pip install nvidia-cudnn-cu12==9.16.0.29
+sglang serve \
+    --model-path OpenMOSS-Team/MOSS-Audio-8B-Instruct \
+    --trust-remote-code
+```
+
+Weights: `OpenMOSS-Team/MOSS-Audio-{4B,8B}-{Instruct,Thinking}` on
+Hugging Face. The 8B-Instruct is 18.1 GB of bf16 weights (~18–20 GB
+working VRAM: a 24 GB card fits tightly, 40 GB comfortably), so it
+runs on a workstation or an HPC node; the 4B fits a smaller GPU.
+
+The sound file is attached as an `audio_url` content part. Engines that
+read files from this machine (collocated `sglang`/`vllm`/`llama-server`)
+get a `file://` URL; any other engine (a remote gateway, the HPC reached
+from a laptop, ...) receives the audio as a base64 data URI. A 16 kHz
+mono wav of a short clip is small enough to upload per request.
+Override with `audio_transport` (`auto` | `file_url` | `base64`).
+
+Applies to all clips in the collections that have a sound file.
+
+## Run if
+
+The answer to that same question by the same model over the same clip
+sound is not found in the output file.
+
+## Redo (-r)
+
+Supported.
+
+## Filtering (-f)
+
+Supported.
+
+## Parameters
+
+* `model` - the model name as served by the engine
+  (must match the served model; the OpenMOSS examples use `default`).
+* `api_base` - base URL of the OpenAI-compatible API
+  (default `http://localhost:30000/v1`, the SGLang default port).
+* `api_key` - bearer token, if the endpoint requires one.
+* `inference_engine` - `sglang` for the OpenMOSS fork.
+* `audio_transport` - `auto` (default), `file_url` or `base64`.
+* `seed`, `temperature`, `top_p`, `top_k`, `reasoning_effort`, `max_tokens`
+  - sampling parameters. Defaults follow the MOSS-Audio examples
+  (temperature 1.0, top_p 1.0, top_k 50).
+* `questions` - question set, keyed.
+* `prompt_template` - template with a `{question}` placeholder.

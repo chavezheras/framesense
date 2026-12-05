@@ -1,0 +1,31 @@
+%%{init: {'securityLevel': 'loose'}}%%
+flowchart TB
+    %% pipeline "remarc-perception" - completed
+    %% run 2026-12-04T21:33:37Z on matlazinca (NVIDIA RTX 3000 Ada Generation Laptop GPU)
+    input["RemArc sample (100 items, seed 42)<br/><a href='https://archive-downloader.bbcrewind.co.uk/'>BBC RemArc downloader</a>"]
+    clip["One clip per item<br/><b>⏱ 0s</b>"]
+    sound["Mono 16 kHz wav<br/><b>⏱ 0s</b>"]
+    vad["Voice segments (Silero VAD)<br/><b>⏱ 0s</b>"]
+    asr["Transcription (parakeet-0.6b)<br/><b>⏱ 34s</b>"]
+    sub["SRT subtitles<br/><b>⏱ 0s</b>"]
+    sound_vlm["Acoustic scene (MOSS-Audio 8B)<br/><i>endpoint pending — KCL HPC GPU reservation (Feb)</i>"]
+    input --> clip
+    clip --> sound
+    sound --> vad
+    vad --> asr
+    asr --> sub
+    sound --> sound_vlm
+    click clip "https://github.com/kingsdigitallab/framesense/tree/main/operators/clip_full_video/"
+    click sound "https://github.com/kingsdigitallab/framesense/tree/main/operators/extract_sound_ffmpeg/"
+    click vad "https://github.com/kingsdigitallab/framesense/tree/main/operators/detect_speech_vad/"
+    click asr "https://github.com/kingsdigitallab/framesense/tree/main/operators/transcribe_vad_parakeet/"
+    click sub "https://github.com/kingsdigitallab/framesense/tree/main/operators/transcription_vad_sub/"
+    click sound_vlm "https://github.com/kingsdigitallab/framesense/tree/main/operators/answer_clips_moss_audio/"
+    classDef title fill:#263238,stroke:#263238,color:#ECEFF1
+    title["<b>RemArc base perception layer</b><br/>run 2026-12-04T21:33:37Z on matlazinca (NVIDIA RTX 3000 Ada Generation Laptop GPU)"]
+    class title title
+    title ~~~ input
+    classDef key fill:#ECEFF1,stroke:#90A4AE
+    legend["⏱ total elapsed: 34s - 6.6× realtime (0.0623h of content)"]
+    class legend key
+    sub ~~~ legend

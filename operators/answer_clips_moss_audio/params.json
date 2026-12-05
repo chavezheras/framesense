@@ -1,0 +1,22 @@
+{
+    "model": "MOSS-Audio-8B-Instruct",
+    "api_base": "http://localhost:30000/v1",
+    "api_key": "",
+    "inference_engine": "sglang",
+    "audio_transport": "auto",
+    "seed": 3407,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 50,
+    "reasoning_effort": "none",
+    "max_tokens": "2k",
+    "filter_questions": "",
+    "questions": {
+        "sound_scene": {
+            "question": "Describe the acoustic scene of this recording in two short sentences: what is being said (if anything), any music, and the ambient or background sounds."
+        }
+    },
+    "prompt_template_MULTILINES": [
+        "{question}"
+    ]
+}

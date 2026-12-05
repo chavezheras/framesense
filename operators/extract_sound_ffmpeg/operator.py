@@ -28,7 +28,7 @@ class ExtractSoundFFMPEG(Operator):
                 if video_folder_path.is_dir():
                     for clip_folder_path in sorted(video_folder_path.iterdir()):
                         if clip_folder_path.is_dir():
-                            clip_path = self._get_video_file_path(clip_folder_path)
+                            clip_path = self._get_video_file_path(clip_folder_path, direct_child_only=True)
                             if clip_path:
                                 outcome = self._extract_sound(clip_path)
                                 if outcome:

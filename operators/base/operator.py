@@ -229,13 +229,32 @@ class Operator(ABC):
                     ])                
 
             if engine == 'docker':
-                self._run_command([
-                    engine,
-                    'build',
-                    '-t', image_name,
-                    '--progress', 'quiet',
-                    operator_folder_path
-                ])
+                # do not rebuild if the image exists and is not older than the Dockerfile
+                # (mirrors the singularity branch above); run directly b/c _run_command
+                # would exit on the non-zero return code of a missing image
+                needs_build = True
+                image_inspect = subprocess.run(
+                    [engine, 'image', 'inspect', '--format', '{{.Created}}', image_name],
+                    capture_output=True, text=True
+                )
+                if image_inspect.returncode == 0 and image_inspect.stdout.strip():
+                    from datetime import timezone
+                    image_created = datetime.fromisoformat(
+                        image_inspect.stdout.strip().replace('Z', '+00:00')
+                    )
+                    dockerfile_modified = datetime.fromtimestamp(
+                        dockerfile_path.stat().st_mtime, tz=timezone.utc
+                    )
+                    needs_build = image_created < dockerfile_modified
+
+                if needs_build:
+                    self._run_command([
+                        engine,
+                        'build',
+                        '-t', image_name,
+                        '--progress', 'quiet',
+                        operator_folder_path
+                    ])
 
     def _get_framesense_tmp_path(self):
         ret: Path = self.context['framesense_folder_path'] / 'tmp'
@@ -960,9 +979,21 @@ class Operator(ABC):
         finally:
             proxy_path.unlink(missing_ok=True)
 
+    def _get_media_type(self, media_path:Path):
+        '''video | audio | image, by file extension'''
+        ret = 'image'
+
+        suffix = Path(media_path).suffix.lower()
+        if suffix in ['.mp4']:
+            ret = 'video'
+        elif suffix in ['.wav', '.mp3', '.flac', '.ogg', '.m4a']:
+            ret = 'audio'
+
+        return ret
+
     def send_prompt_to_openai_api_from_params(self, media_path:Path=None, collection_path:Path=None):
         '''
-            media_path: path to an image or a video (mp4)
+            media_path: path to an image, a video (mp4) or an audio file (wav, ...)
         '''
 
         # Define your parameters and arguments
@@ -989,11 +1020,13 @@ class Operator(ABC):
         is_thinking = reasoning_effort not in ['none', '', 'off', '0', None, 0, False]
         top_k = self.get_param('top_k', 20) # model only considers the top_k most likely next tokens        
         inference_engine = self.get_param('inference_engine', 'vllm')
+        media_type = self._get_media_type(media_path) if media_path else 'none'
         # Only collocated vLLM-family engines consume the video pre-processor
         # knobs (token budget, fps, backend). Remote gateways (Ollama, ARC-AI,
         # ...) run their own pre-processing and reject per-request
-        # mm_processor_kwargs, so those fields are only sent to vllm/sglang.
-        engine_takes_video_knobs = inference_engine in ('vllm', 'sglang')
+        # mm_processor_kwargs, so those fields are only sent to vllm/sglang,
+        # and only when the media is actually a video (never for audio or images).
+        engine_takes_video_knobs = inference_engine in ('vllm', 'sglang') and media_type == 'video'
         
         # https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
         
@@ -1061,9 +1094,33 @@ class Operator(ABC):
 
         # Attach media to payload
         if media_path:
-            is_media_video = Path(media_path).suffix in ['.mp4']
+            is_media_video = media_type == 'video'
+            is_media_audio = media_type == 'audio'
             message_content = payload['messages'][0]['content']
-            if is_media_video:
+            if is_media_audio:
+                # Audio (e.g. MOSS-Audio via the OpenMOSS SGLang fork) takes an
+                # "audio_url" content part. Collocated engines read the file
+                # directly (file:// URL); any other engine (a remote gateway,
+                # the HPC from a laptop, ...) receives the audio as a base64
+                # data URI. A 16 kHz mono wav of a short clip is small enough
+                # to upload per request.
+                # override: audio_transport = 'file_url' | 'base64' | 'auto' (default)
+                audio_transport = self.get_param('audio_transport', 'auto')
+                engine_reads_local_files = inference_engine in ('vllm', 'sglang', 'llama-server')
+                use_base64 = audio_transport == 'base64' or (audio_transport == 'auto' and not engine_reads_local_files)
+
+                if use_base64:
+                    audio_base64 = base64.b64encode(Path(media_path).read_bytes()).decode('utf-8')
+                    audio_url = f'data:audio/wav;base64,{audio_base64}'
+                else:
+                    audio_url = f'file://{media_path.absolute()}'
+                message_content.insert(0, {
+                    "type": "audio_url",
+                    "audio_url": {
+                        "url": audio_url
+                    }
+                })
+            elif is_media_video:
                 # TODO: check that API url is local;
                 # # can't afford to send large video files for every prompt.
 

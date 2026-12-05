@@ -53,7 +53,9 @@ Consequences for this repository:
 
 ## 2. Setup
 
-Requirements: Python 3.10+, Docker (or Singularity), and either:
+Requirements: Python 3.10+, Docker (or Singularity) — with NVIDIA
+container support, e.g. `nvidia-container-toolkit`, for the GPU
+containers (parakeet ASR; also any collocated engine) — and either:
 
 - **ARC-AI** (default, KCL): an API key from the [ARC-AI dashboard](https://ai.create.kcl.ac.uk/), or
 - **Ollama** (alternative, local): `ollama pull qwen3-vl:8b`.
@@ -281,6 +283,30 @@ The perception-layer run is annotated in `pipeline-remarc-perception.mmd`
   tiny (a 16 kHz mono wav of a ~1-min clip is ~2 MB), so one clip per
   request over base64 is cheap; the weights are the only heavy asset,
   and they are downloaded once.
+
+**Running the whole perception layer on one GPU workstation.**
+If a single machine has a card that can hold MOSS (24 GB tightly,
+40 GB comfortably), the entire pipeline runs there — no HPC, no
+tunnelling. One-off, serve MOSS-Audio locally (the weights download
+themselves on first serve, ~18 GB):
+
+```bash
+git clone -b moss-audio https://github.com/OpenMOSS/sglang.git
+cd sglang && pip install -e "python[all]"
+pip install nvidia-cudnn-cu12==9.16.0.29
+sglang serve --model-path OpenMOSS-Team/MOSS-Audio-8B-Instruct \
+    --host 0.0.0.0 --port 30000 --trust-remote-code
+```
+
+No `.env` changes are needed: the operator's default `api_base` is
+`http://localhost:30000/v1` (SGLang's default port), and the pipeline's
+`audio_transport: base64` works against a local engine too (the server
+simply decodes the data URI); prefer direct file access on the same
+machine with `ANSWER_CLIPS_MOSS_AUDIO_AUDIO_TRANSPORT=file_url`. Then
+run the full `remarc-perception` pipeline as usual. On a single 24 GB
+card, run the two halves *sequentially* — the parakeet container is
+also a GPU service, and MOSS (18–20 GB) plus parakeet (~2 GB) leaves
+no headroom to share the card.
 
 ## 6. Evaluate the VLM against the controlled vocabulary
 

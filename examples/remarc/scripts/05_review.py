@@ -423,8 +423,10 @@ def render(groundtruth, items, prompts=None, catalog=None):
         out.append(f'<h2><a href="https://archive-downloader.bbcrewind.co.uk/remarc/{item_id}">{html.escape(item_id)}</a></h2>')
         out.append(f'<span class="badges">{match_badge("frame.decade", gt["decade"], frame_decade)}'
                    f'{match_badge("frame.theme", gt["theme"], frame_theme)}</span>')
-        out.append(f'<a class="meta" href="../wiki/entities/items/{wiki_slug(item_id)}.md">'
-                   f'wiki page &rarr;</a>')
+        wiki_page = EXAMPLE_ROOT / 'wiki' / 'entities' / 'items' / f'{wiki_slug(item_id)}.md'
+        if wiki_page.is_file():  # only the validation-set items have wiki pages so far
+            out.append(f'<a class="meta" href="../wiki/entities/items/{wiki_slug(item_id)}.md">'
+                       f'wiki page &rarr;</a>')
         out.append('</header><div class="cols">')
 
         # left: the human annotation

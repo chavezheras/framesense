@@ -251,8 +251,12 @@ builds the `detect_speech_vad` and `transcribe_vad_parakeet` container
 images on demand (the parakeet image is the long pole), and the parakeet
 weights (~1.2 GB) download to `hf_cache` on first use.
 The perception-layer run is annotated in `pipeline-remarc-perception.mmd`
-(measured per-step durations; the MOSS node carries its standalone
-RunPod run — 46 s of inference for the ten clips on a rented A40).
+(a three-prong diagram — what is shown, what is said, what it sounded
+like — with measured per-step durations: the shown prong from the
+`remarc` runs of 2026-12-03/05, the said prong from the
+`remarc-perception` runs of 2026-12-04/05, and the MOSS node carrying
+its standalone RunPod run of 2026-12-05 — 46 s of inference for the
+ten clips on a rented A40).
 
 **Perception-layer gotchas (learned the hard way).**
 
@@ -519,9 +523,9 @@ showing the intermediate results. And the perception test is only the
 The wiki sits between passes 2 and 3: it is where the fused annotation
 becomes queryable, and where pass-3 sources are filed as further raw
 sources. Passes 2–3 are not built yet; what is committed is pass 1
-plus the clip tier and the base perception layer (two of its three
-senses — visual and transcription — verified, the sound sense wired
-and waiting on its endpoint), so this scaffold itself is the roadmap.
+plus the clip tier and the base perception layer (all three senses —
+visual, transcription and sound — verified on the ten items), so this
+scaffold itself is the roadmap.
 
 ## 10. Re-running with a different dataset
 
@@ -554,7 +558,7 @@ examples/remarc/
 ├── eval/                     review.html (generated, committed)
 ├── _runs/                    run manifests (one per pipeline run)
 ├── pipeline-remarc.mmd       annotated mermaid diagram of the clip-tier pipeline
-├── pipeline-remarc-perception.mmd  annotated mermaid diagram of the sound pipeline
+├── pipeline-remarc-perception.mmd  annotated mermaid diagram of the perception layer (three prongs)
 ├── data/                     (gitignored)
 │   ├── media/                raw download: 775 mp4 + metadata.csv
 │   └── remarc/               the FrameSense collection + all outputs

@@ -279,8 +279,7 @@ Returns a JSON dictionary with the following keys:
 </div></div></section>
 <section class="item"><header>
 <h2><a href="https://archive-downloader.bbcrewind.co.uk/remarc/1960_Music_WelshMaleVoiceChoir">1960_Music_WelshMaleVoiceChoir</a></h2>
-<span class="badges"><span class="badge na">frame.decade: n/a</span><span class="badge na">frame.theme: n/a</span></span>
-<a class="meta" href="../wiki/entities/items/1960-music-welshmalevoicechoir.md">wiki page &rarr;</a>
+<span class="badges"><span class="badge bad">frame.decade ≠</span><span class="badge ok">frame.theme ✓</span></span>
 </header><div class="cols">
 <div class="col human"><h3>BBC catalogue (ground truth)</h3>
 <p class="desc">&ldquo;a Welsh male voice choir, from 1960s&rdquo;<br><span class="meta">bbc.co.uk, Reminiscence Archive, &copy; BBC</span></p>
@@ -288,8 +287,44 @@ Returns a JSON dictionary with the following keys:
 <p class="meta">not part of the 5-item validation set</p>
 </div>
 <div class="col machine"><h3>VLM &mdash; OpenMOSS-Team/MOSS-Audio-8B-Instruct, arc:lite, qwen3-vl:8b</h3>
-<p class="meta">(no frame answers yet - run the <code>remarc-frames</code> pipeline)</p>
-<p class="meta clip">(no clip answers yet - needs a video-capable engine: ARC-AI or vLLM/sglang)</p>
+<table class="frames"><tr><th>shot / frame</th><th>describe</th><th>colour</th><th>decade</th><th>theme</th><th>scale</th></tr>
+<tr>
+<td>001<br>first.jpg</td>
+<td>—</td>
+<td>—</td>
+<td>— <span class="check na">n/a</span></td>
+<td>— <span class="check na">n/a</span></td>
+<td>FS</td>
+</tr>
+<tr>
+<td>001<br>middle.jpg</td>
+<td>A black-and-white BBC film still depicts a large group of men in suits and ties posed together in a formal arrangement.</td>
+<td>black-and-white</td>
+<td>1940s <span class="check bad">≠</span></td>
+<td>Music <span class="check ok">✓</span></td>
+<td>FS</td>
+</tr>
+<tr>
+<td>001<br>last.jpg</td>
+<td>—</td>
+<td>—</td>
+<td>— <span class="check na">n/a</span></td>
+<td>— <span class="check na">n/a</span></td>
+<td>LS</td>
+</tr>
+</table>
+<div class="clip"><b>Clip-level</b>
+<br><span class="meta">year:</span> 1954
+<br><span class="meta">decade:</span> 1950s<span class="check close">≈</span>
+<br><span class="meta">theme:</span> Music<span class="check ok">✓</span>
+<br><span class="meta">colour:</span> black-and-white
+<br><span class="meta">setting:</span> concert hall
+<br><span class="meta">people:</span> many
+<br><span class="meta">short summary:</span> A black-and-white archival film showing Sir John Barbirolli conducting a large male choir during a formal performance.
+<br><span class="meta">long summary:</span> A man conducts an orchestra, leading a group of musicians playing instruments. The scene then shifts to show a large choir singing on stage under the direction of the conductor.
+<br><span class="meta">synopsis:</span> This black-and-white archival footage captures a formal musical performance featuring conductor Sir John Barbirolli leading a large men&#x27;s choir. The clip begins with shots of the conductor in a tuxedo actively gesturing on stage before an orchestra, followed by extended views of the choir members singing in unison while arranged in tiered rows on risers. The setting appears to be a grand concert hall, typical of mid-20th century classical broadcasts recorded by the BBC.
+<br><span class="meta">keywords:</span> [&quot;conductor&quot;, &quot;choir&quot;, &quot;orchestra&quot;, &quot;classical music&quot;, &quot;performance&quot;, &quot;sir john barbirolli&quot;, &quot;men&#x27;s chorus&quot;, &quot;bbc archive&quot;, &quot;formal wear&quot;, &quot;vintage&quot;]
+</div>
 <div class="clip"><b>Sound &mdash; audio only (MOSS-Audio 8B-Instruct, the clip's sound channel)</b>
 <br><span class="meta">sound scene:</span> This audio captures a live recording of the male choir Ensemble Cantaturs from 2001 at St. James&#x27; United Church in Dublin, featuring an a cappella performance of the Kyrie from Mozart&#x27;s Requiem Mass. The choir delivers the sacred text with disciplined precision and deep resonance, set against the acoustical richness of a large reverberant space, creating a solemn and meditative atmosphere.
 <br><span class="meta">environment:</span> indoor
@@ -302,8 +337,7 @@ Returns a JSON dictionary with the following keys:
 </div></div></section>
 <section class="item"><header>
 <h2><a href="https://archive-downloader.bbcrewind.co.uk/remarc/19661210_Sport_FulhamSouthampton_2">19661210_Sport_FulhamSouthampton_2</a></h2>
-<span class="badges"><span class="badge na">frame.decade: n/a</span><span class="badge na">frame.theme: n/a</span></span>
-<a class="meta" href="../wiki/entities/items/19661210-sport-fulhamsouthampton-2.md">wiki page &rarr;</a>
+<span class="badges"><span class="badge close">frame.decade ≈</span><span class="badge ok">frame.theme ✓</span></span>
 </header><div class="cols">
 <div class="col human"><h3>BBC catalogue (ground truth)</h3>
 <p class="desc">&ldquo;Football. Fulham beat Southampton 3-1. 1966&rdquo;<br><span class="meta">bbc.co.uk, Reminiscence Archive, &copy; BBC</span></p>
@@ -311,8 +345,43 @@ Returns a JSON dictionary with the following keys:
 <p class="meta">not part of the 5-item validation set</p>
 </div>
 <div class="col machine"><h3>VLM &mdash; OpenMOSS-Team/MOSS-Audio-8B-Instruct, arc:lite, qwen3-vl:8b</h3>
-<p class="meta">(no frame answers yet - run the <code>remarc-frames</code> pipeline)</p>
-<p class="meta clip">(no clip answers yet - needs a video-capable engine: ARC-AI or vLLM/sglang)</p>
+<table class="frames"><tr><th>shot / frame</th><th>describe</th><th>colour</th><th>decade</th><th>theme</th><th>scale</th></tr>
+<tr>
+<td>001<br>first.jpg</td>
+<td>—</td>
+<td>—</td>
+<td>— <span class="check na">n/a</span></td>
+<td>— <span class="check na">n/a</span></td>
+<td>LS</td>
+</tr>
+<tr>
+<td>001<br>middle.jpg</td>
+<td>A black-and-white BBC film still shows a crowded sports stadium during a match, with players on the field and advertisements for &quot;LONG JOHN&quot; and &quot;BLYSOCIETY&quot; visible.</td>
+<td>black-and-white</td>
+<td>1950s <span class="check close">≈</span></td>
+<td>Sport <span class="check ok">✓</span></td>
+<td>LS</td>
+</tr>
+<tr>
+<td>001<br>last.jpg</td>
+<td>—</td>
+<td>—</td>
+<td>— <span class="check na">n/a</span></td>
+<td>— <span class="check na">n/a</span></td>
+<td>LS</td>
+</tr>
+</table>
+<div class="clip"><b>Clip-level</b>
+<br><span class="meta">decade:</span> 1970s<span class="check close">≈</span>
+<br><span class="meta">theme:</span> Sport<span class="check ok">✓</span>
+<br><span class="meta">colour:</span> black-and-white
+<br><span class="meta">setting:</span> stadium
+<br><span class="meta">people:</span> many
+<br><span class="meta">short summary:</span> Archival footage showing highlights from a football match including goals and crowd reactions.
+<br><span class="meta">long summary:</span> The video captures a vintage black-and-white football match played at a stadium packed with spectators, featuring dynamic gameplay and crowd reactions. The footage highlights key moments such as goal attempts and player movements on the field, showcasing the excitement of the era&#x27;s soccer culture.
+<br><span class="meta">synopsis:</span> This black-and-white archival clip captures scenes from a live football match in a crowded stadium. It features sequences of players scoring goals, including close-ups of shots into the net, as well as wide-angle views of the game play on the pitch. The stands are packed with spectators, and vintage advertising boards line the field perimeter.
+<br><span class="meta">keywords:</span> [&quot;football&quot;, &quot;soccer&quot;, &quot;goal&quot;, &quot;match&quot;, &quot;stadium&quot;, &quot;crowd&quot;, &quot;spectators&quot;, &quot;pitch&quot;, &quot;archive&quot;, &quot;sport&quot;]
+</div>
 <div class="clip"><b>Sound &mdash; audio only (MOSS-Audio 8B-Instruct, the clip's sound channel)</b>
 <br><span class="meta">sound scene:</span> In the first clip, a loud, piercing, and reverberating human scream fills the atmosphere. In the second clip, a deep, sustained, metallic drone dominates the soundscape, creating a dark and ominous mood.
 <br><span class="meta">environment:</span> outdoor
@@ -383,8 +452,7 @@ Returns a JSON dictionary with the following keys:
 </div></div></section>
 <section class="item"><header>
 <h2><a href="https://archive-downloader.bbcrewind.co.uk/remarc/1980_Events_PrincessDiana">1980_Events_PrincessDiana</a></h2>
-<span class="badges"><span class="badge na">frame.decade: n/a</span><span class="badge na">frame.theme: n/a</span></span>
-<a class="meta" href="../wiki/entities/items/1980-events-princessdiana.md">wiki page &rarr;</a>
+<span class="badges"><span class="badge ok">frame.decade ✓</span><span class="badge ok">frame.theme ✓</span></span>
 </header><div class="cols">
 <div class="col human"><h3>BBC catalogue (ground truth)</h3>
 <p class="desc">&ldquo;Princess Diana on the red carpet at a London Theatre in the 1980s&rdquo;<br><span class="meta">bbc.co.uk, Reminiscence Archive, &copy; BBC</span></p>
@@ -392,8 +460,44 @@ Returns a JSON dictionary with the following keys:
 <p class="meta">not part of the 5-item validation set</p>
 </div>
 <div class="col machine"><h3>VLM &mdash; OpenMOSS-Team/MOSS-Audio-8B-Instruct, arc:lite, qwen3-vl:8b</h3>
-<p class="meta">(no frame answers yet - run the <code>remarc-frames</code> pipeline)</p>
-<p class="meta clip">(no clip answers yet - needs a video-capable engine: ARC-AI or vLLM/sglang)</p>
+<table class="frames"><tr><th>shot / frame</th><th>describe</th><th>colour</th><th>decade</th><th>theme</th><th>scale</th></tr>
+<tr>
+<td>001<br>first.jpg</td>
+<td>—</td>
+<td>—</td>
+<td>— <span class="check na">n/a</span></td>
+<td>— <span class="check na">n/a</span></td>
+<td>FS</td>
+</tr>
+<tr>
+<td>001<br>middle.jpg</td>
+<td>Queen Elizabeth II holds a bouquet while Princess Diana, in a blue gown with pink sleeves, shakes hands with a man in a tuxedo at a formal event broadcast by BBC.</td>
+<td>colour</td>
+<td>1980s <span class="check ok">✓</span></td>
+<td>Events <span class="check ok">✓</span></td>
+<td>MS</td>
+</tr>
+<tr>
+<td>001<br>last.jpg</td>
+<td>—</td>
+<td>—</td>
+<td>— <span class="check na">n/a</span></td>
+<td>— <span class="check na">n/a</span></td>
+<td>MS</td>
+</tr>
+</table>
+<div class="clip"><b>Clip-level</b>
+<br><span class="meta">year:</span> 1987
+<br><span class="meta">decade:</span> 1980s<span class="check ok">✓</span>
+<br><span class="meta">theme:</span> People<span class="check bad">≠</span>
+<br><span class="meta">colour:</span> colour
+<br><span class="meta">setting:</span> indoor
+<br><span class="meta">people:</span> many
+<br><span class="meta">short summary:</span> A woman in an evening dress enters a grand hall and greets guests.
+<br><span class="meta">long summary:</span> The video shows a scene outside and inside an elegant venue at night, with people dressed formally entering through grand wooden doors onto a red carpet. Inside, a woman in a blue gown is greeted by several individuals, including men in tuxedos and other women in formal attire.
+<br><span class="meta">synopsis:</span> The video begins with an exterior night shot of a classical building, followed by the interior where a woman wearing a formal blue gown and pink gloves walks down a red carpet into a lobby. She is greeted by men in tuxedos and then shakes hands with other formally dressed women before accepting a bouquet of flowers.
+<br><span class="meta">keywords:</span> [&quot;evening wear&quot;, &quot;formal event&quot;, &quot;red carpet&quot;, &quot;greeting&quot;, &quot;ceremony&quot;, &quot;lobby&quot;, &quot;tuxedo&quot;, &quot;bouquet&quot;]
+</div>
 <div class="clip"><b>Sound &mdash; audio only (MOSS-Audio 8B-Instruct, the clip's sound channel)</b>
 <br><span class="meta">sound scene:</span> A woman shouts in a high-pitched tone and a man responds, while background crowd noise and distant piano music play on. The overall atmosphere reflects a lively indoor environment with people talking, laughing, and clapping.
 <br><span class="meta">environment:</span> indoor
@@ -406,8 +510,7 @@ Returns a JSON dictionary with the following keys:
 </div></div></section>
 <section class="item"><header>
 <h2><a href="https://archive-downloader.bbcrewind.co.uk/remarc/19880223_People_CockleWorkers">19880223_People_CockleWorkers</a></h2>
-<span class="badges"><span class="badge na">frame.decade: n/a</span><span class="badge na">frame.theme: n/a</span></span>
-<a class="meta" href="../wiki/entities/items/19880223-people-cockleworkers.md">wiki page &rarr;</a>
+<span class="badges"><span class="badge close">frame.decade ≈</span><span class="badge bad">frame.theme ≠</span></span>
 </header><div class="cols">
 <div class="col human"><h3>BBC catalogue (ground truth)</h3>
 <p class="desc">&ldquo;Couple searching for cockles on beach, Penclawdd, 1988&rdquo;<br><span class="meta">bbc.co.uk, Reminiscence Archive, &copy; BBC</span></p>
@@ -415,8 +518,43 @@ Returns a JSON dictionary with the following keys:
 <p class="meta">not part of the 5-item validation set</p>
 </div>
 <div class="col machine"><h3>VLM &mdash; OpenMOSS-Team/MOSS-Audio-8B-Instruct, arc:lite, qwen3-vl:8b</h3>
-<p class="meta">(no frame answers yet - run the <code>remarc-frames</code> pipeline)</p>
-<p class="meta clip">(no clip answers yet - needs a video-capable engine: ARC-AI or vLLM/sglang)</p>
+<table class="frames"><tr><th>shot / frame</th><th>describe</th><th>colour</th><th>decade</th><th>theme</th><th>scale</th></tr>
+<tr>
+<td>001<br>first.jpg</td>
+<td>—</td>
+<td>—</td>
+<td>— <span class="check na">n/a</span></td>
+<td>— <span class="check na">n/a</span></td>
+<td>LS</td>
+</tr>
+<tr>
+<td>001<br>middle.jpg</td>
+<td>A person in dark pants and green boots bends over, holding a large circular net above a yellow bucket on a muddy shore near water.</td>
+<td>colour</td>
+<td>1970s <span class="check close">≈</span></td>
+<td>Leisure <span class="check bad">≠</span></td>
+<td>LS</td>
+</tr>
+<tr>
+<td>001<br>last.jpg</td>
+<td>—</td>
+<td>—</td>
+<td>— <span class="check na">n/a</span></td>
+<td>— <span class="check na">n/a</span></td>
+<td>FS</td>
+</tr>
+</table>
+<div class="clip"><b>Clip-level</b>
+<br><span class="meta">decade:</span> 1990s<span class="check close">≈</span>
+<br><span class="meta">theme:</span> Leisure<span class="check bad">≠</span>
+<br><span class="meta">colour:</span> colour
+<br><span class="meta">setting:</span> beach
+<br><span class="meta">people:</span> two
+<br><span class="meta">short summary:</span> Two individuals dig for and sieve cockles on a sandy beach before walking away through shallow water.
+<br><span class="meta">long summary:</span> A man and a woman are shown digging for clams on the beach, using tools to collect them from the sand. They then carry their filled buckets away as they walk back through shallow water.
+<br><span class="meta">synopsis:</span> A wide shot shows two people digging in the sand at the edge of the sea, viewed through tall grasses. Close-up shots reveal them using shovels to unearth clumps of wet sand which they then wash over wire sieves, collecting large quantities of cockles into buckets. The clip concludes with the pair wading through shallow water towards the camera, carrying their buckets and sieves.
+<br><span class="meta">keywords:</span> [&quot;cockling&quot;, &quot;foraging&quot;, &quot;seaside&quot;, &quot;coastal&quot;, &quot;buckets&quot;, &quot;shovels&quot;, &quot;sieving&quot;, &quot;low tide&quot;, &quot;shellfish&quot;, &quot;outdoors&quot;]
+</div>
 <div class="clip"><b>Sound &mdash; audio only (MOSS-Audio 8B-Instruct, the clip's sound channel)</b>
 <br><span class="meta">sound scene:</span> The recording captures the rhythmic sound of a wooden rowboat moving through water, accompanied by two voices—a male and a female—exchanging brief, casual remarks about the rowing experience. There is no music; the ambient sounds consist primarily of mechanical motion, splashing, and water movement within an open outdoor setting.
 <br><span class="meta">environment:</span> outdoor
@@ -487,8 +625,7 @@ Returns a JSON dictionary with the following keys:
 </div></div></section>
 <section class="item"><header>
 <h2><a href="https://archive-downloader.bbcrewind.co.uk/remarc/2000_Leisure_ShoppingandCake">2000_Leisure_ShoppingandCake</a></h2>
-<span class="badges"><span class="badge na">frame.decade: n/a</span><span class="badge na">frame.theme: n/a</span></span>
-<a class="meta" href="../wiki/entities/items/2000-leisure-shoppingandcake.md">wiki page &rarr;</a>
+<span class="badges"><span class="badge close">frame.decade ≈</span><span class="badge bad">frame.theme ≠</span></span>
 </header><div class="cols">
 <div class="col human"><h3>BBC catalogue (ground truth)</h3>
 <p class="desc">&ldquo;People shopping and sitting in a café, from 2000s&rdquo;<br><span class="meta">bbc.co.uk, Reminiscence Archive, &copy; BBC</span></p>
@@ -496,8 +633,44 @@ Returns a JSON dictionary with the following keys:
 <p class="meta">not part of the 5-item validation set</p>
 </div>
 <div class="col machine"><h3>VLM &mdash; OpenMOSS-Team/MOSS-Audio-8B-Instruct, arc:lite, qwen3-vl:8b</h3>
-<p class="meta">(no frame answers yet - run the <code>remarc-frames</code> pipeline)</p>
-<p class="meta clip">(no clip answers yet - needs a video-capable engine: ARC-AI or vLLM/sglang)</p>
+<table class="frames"><tr><th>shot / frame</th><th>describe</th><th>colour</th><th>decade</th><th>theme</th><th>scale</th></tr>
+<tr>
+<td>001<br>first.jpg</td>
+<td>—</td>
+<td>—</td>
+<td>— <span class="check na">n/a</span></td>
+<td>— <span class="check na">n/a</span></td>
+<td>ECS</td>
+</tr>
+<tr>
+<td>001<br>middle.jpg</td>
+<td>A woman in a green jacket browses through kitchenware and decorative items in a brightly lit store.</td>
+<td>colour</td>
+<td>1990s <span class="check close">≈</span></td>
+<td>TV and Radio <span class="check bad">≠</span></td>
+<td>MS</td>
+</tr>
+<tr>
+<td>001<br>last.jpg</td>
+<td>—</td>
+<td>—</td>
+<td>— <span class="check na">n/a</span></td>
+<td>— <span class="check na">n/a</span></td>
+<td>MS</td>
+</tr>
+</table>
+<div class="clip"><b>Clip-level</b>
+<br><span class="meta">year:</span> 2005
+<br><span class="meta">decade:</span> 2000s<span class="check ok">✓</span>
+<br><span class="meta">theme:</span> Leisure<span class="check ok">✓</span>
+<br><span class="meta">colour:</span> colour
+<br><span class="meta">setting:</span> shop
+<br><span class="meta">people:</span> few
+<br><span class="meta">short summary:</span> A sequence showing slices of cake in a display case, an afternoon tea sign, shoppers browsing a kitchen store, and a group of older friends chatting at a cafe table.
+<br><span class="meta">long summary:</span> The video showcases a variety of baked goods and kitchenware for sale, highlighting an &quot;Afternoon Tea For Two&quot; special offer available from 2:00 PM to 4:30 PM every day. It also features people browsing through different sections of what appears to be a store or market.
+<br><span class="meta">synopsis:</span> The clip begins with close-up shots of frosted cakes displayed behind glass in what appears to be a shop window. It then shows signage advertising &#x27;Afternoon Tea For Two&#x27; at Café Miteley before cutting to the interior of a kitchenware store where customers browse through goods. The final scene features a small group of elderly women seated together at a wooden table by a window, engaged in friendly conversation.
+<br><span class="meta">keywords:</span> [&quot;afternoon tea&quot;, &quot;cafe&quot;, &quot;cake&quot;, &quot;kitchen shop&quot;, &quot;shopping&quot;, &quot;friends&quot;, &quot;conversation&quot;, &quot;elderly&quot;, &quot;socializing&quot;, &quot;bbc&quot;]
+</div>
 <div class="clip"><b>Sound &mdash; audio only (MOSS-Audio 8B-Instruct, the clip's sound channel)</b>
 <br><span class="meta">sound scene:</span> What is audible is the sound of machinery with a rhythmic metallic clatter and low-frequency rumble, indicating movement of a tracked vehicle over gravel in an open outdoor environment.
 <br><span class="meta">environment:</span> indoor

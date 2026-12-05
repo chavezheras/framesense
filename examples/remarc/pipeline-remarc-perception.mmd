@@ -1,19 +1,44 @@
 %%{init: {'securityLevel': 'loose'}}%%
 flowchart TB
     %% pipeline "remarc-perception" - completed
-    %% run 2026-12-04T21:33:37Z on matlazinca (NVIDIA RTX 3000 Ada Generation Laptop GPU)
-    %% sound step: standalone run 2026-12-05 on a rented A40 50 GB (RunPod, CA-MTL-1);
-    %% MOSS-Audio-8B-Instruct via the OpenMOSS SGLang fork (branch moss-audio), /generate endpoint;
-    %% 10 clips x 2 questions (seed 3407), 46s of inference; the fork's chat/completions path
-    %% drops audio_url parts for this model, so the native /generate endpoint was used
+    %% run 2026-12-05T23:16:13Z on matlazinca (NVIDIA RTX 3000 Ada Generation Laptop GPU)
+    %% what is said: run 2026-12-04 (the five validation items, 34s) and 2026-12-05
+    %% (the five extra items, 38s) on matlazinca; parakeet is the long pole, ~34s per five items
+    %% what is shown: run 2026-12-03 (the five validation items, 29m) and 2026-12-05
+    %% (the five extra items, 6m 5s) on matlazinca; frames on local Ollama (qwen3-vl:8b),
+    %% clips on KCL ARC-AI (arc:lite); all five extra clips over video_max_mb were
+    %% 480p/2fps-proxied before upload (gateway body limit)
+    %% what it sounded like: run 2026-12-05 on a rented A40 50 GB (RunPod, CA-MTL-1);
+    %% MOSS-Audio 8B via the OpenMOSS SGLang fork (branch moss-audio), /generate endpoint,
+    %% 46s of inference for ten clips x 2 questions (seed 3407); the fork's chat/completions
+    %% path drops audio_url parts for this model, so the native /generate endpoint was used
+    subgraph branch1["What is shown"]
+        direction TB
+        shots["Scene detection<br/><b>⏱ 33s</b>"]
+        frames["First / middle / last frame per shot<br/><b>⏱ 30s</b>"]
+        scale["Shot scale (ECS/CS/MS/FS/LS)<br/><b>⏱ 6s</b>"]
+        frames_vlm["Describe, colour, decade, theme<br/>qwen3-vl:8b<br/><b>⏱ 4m 6s</b><br/><i>Ollama, laptop</i>"]
+        clips_vlm["Clip summary + structured JSON<br/>arc:lite<br/><b>⏱ 56s</b><br/><i>KCL ARC-AI; 5/5 clips 480p/2fps-proxied (video_max_mb=4MB)</i>"]
+    end
+    subgraph branch2["What is said"]
+        direction TB
+        vad["Voice segments (Silero VAD)<br/><b>⏱ 5s</b>"]
+        asr["Transcription (parakeet-0.6b)<br/><b>⏱ 33s</b>"]
+        sub["SRT subtitles<br/><b>⏱ 0s</b>"]
+    end
+    subgraph branch3["What it sounded like"]
+        direction TB
+        sound_vlm["Acoustic scene (MOSS-Audio 8B)<br/><a href='https://huggingface.co/OpenMOSS-Team/MOSS-Audio-8B-Instruct'>OpenMOSS-Team/MOSS-Audio-8B-Instruct</a><br/><b>⏱ 46s</b><br/><i>A40 50 GB on RunPod (CA-MTL-1), ten clips x 2 questions, 2026-12-05</i>"]
+    end
     input["RemArc sample (100 items, seed 42)<br/><a href='https://archive-downloader.bbcrewind.co.uk/'>BBC RemArc downloader</a>"]
     clip["One clip per item<br/><b>⏱ 0s</b>"]
     sound["Mono 16 kHz wav<br/><b>⏱ 0s</b>"]
-    vad["Voice segments (Silero VAD)<br/><b>⏱ 0s</b>"]
-    asr["Transcription (parakeet-0.6b)<br/><b>⏱ 34s</b>"]
-    sub["SRT subtitles<br/><b>⏱ 0s</b>"]
-    sound_vlm["Acoustic scene (MOSS-Audio 8B)<br/>OpenMOSS-Team/MOSS-Audio-8B-Instruct<br/><b>⏱ 46s</b><br/><i>A40 50 GB on RunPod (CA-MTL-1), OpenMOSS SGLang fork, 2026-12-05; 10 clips x 2 questions, seed 3407</i>"]
     input --> clip
+    clip --> shots
+    shots --> frames
+    frames --> scale
+    scale --> frames_vlm
+    clip --> clips_vlm
     clip --> sound
     sound --> vad
     vad --> asr
@@ -21,15 +46,20 @@ flowchart TB
     sound --> sound_vlm
     click clip "https://github.com/kingsdigitallab/framesense/tree/main/operators/clip_full_video/"
     click sound "https://github.com/kingsdigitallab/framesense/tree/main/operators/extract_sound_ffmpeg/"
+    click shots "https://github.com/kingsdigitallab/framesense/tree/main/operators/make_shots_scenedetect/"
+    click frames "https://github.com/kingsdigitallab/framesense/tree/main/operators/make_frames_ffmpeg/"
+    click scale "https://github.com/kingsdigitallab/framesense/tree/main/operators/scale_frames_sssabet/"
+    click frames_vlm "https://github.com/kingsdigitallab/framesense/tree/main/operators/answer_frames_vlm/"
+    click clips_vlm "https://github.com/kingsdigitallab/framesense/tree/main/operators/answer_clips_vlm/"
     click vad "https://github.com/kingsdigitallab/framesense/tree/main/operators/detect_speech_vad/"
     click asr "https://github.com/kingsdigitallab/framesense/tree/main/operators/transcribe_vad_parakeet/"
     click sub "https://github.com/kingsdigitallab/framesense/tree/main/operators/transcription_vad_sub/"
     click sound_vlm "https://github.com/kingsdigitallab/framesense/tree/main/operators/answer_clips_moss_audio/"
     classDef title fill:#263238,stroke:#263238,color:#ECEFF1
-    title["<b>RemArc base perception layer</b><br/>local steps: run 2026-12-04T21:33:37Z on matlazinca (NVIDIA RTX 3000 Ada Generation Laptop GPU)<br/>sound step: 2026-12-05 on RunPod (NVIDIA A40 50 GB, CA-MTL-1)"]
+    title["<b>RemArc perception layer: three prongs</b><br/>ten items (five validation + five extra); shown prong 2026-12-03/05, said prong 2026-12-04/05 on matlazinca (NVIDIA RTX 3000 Ada Generation Laptop GPU), sounded prong 2026-12-05 on RunPod (NVIDIA A40 50 GB, CA-MTL-1)"]
     class title title
     title ~~~ input
     classDef key fill:#ECEFF1,stroke:#90A4AE
-    legend["⏱ local steps (laptop, 2026-12-04): 34s - 6.6× realtime (0.0623h of content, 5 items)<br/>⏱ sound step (RunPod A40 50 GB, 2026-12-05): 46s of inference for 10 clips × 2 questions"]
+    legend["⏱ what is shown (five extra items, 2026-12-05, laptop): 6m 5s - shots 33s, frames 30s, scale 6s, frame answers 4m 6s (qwen3-vl:8b via Ollama), clip answers 56s (arc:lite via KCL ARC-AI); the five validation items took 29m on 2026-12-03 (frame answers 28m)<br/>⏱ what is said (laptop): 38s on 2026-12-05, 34s on 2026-12-04 - parakeet is the long pole; four of the five extra items carry no speech, so their SRTs are empty by design (the VAD gate)<br/>⏱ what it sounded like (RunPod A40 50 GB, 2026-12-05): 46s of inference for ten clips x 2 questions<br/>0.1208h of content across the ten items"]
     class legend key
-    sub ~~~ legend
+    frames_vlm ~~~ legend

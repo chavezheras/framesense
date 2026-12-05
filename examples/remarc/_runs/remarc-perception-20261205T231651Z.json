@@ -1,0 +1,69 @@
+{
+  "pipeline": "remarc-perception",
+  "status": "completed",
+  "started_at": "2026-12-05T23:16:13Z",
+  "finished_at": "2026-12-05T23:16:51Z",
+  "duration_seconds": 37.75,
+  "filter": "1960_Music_WelshMaleVoiceChoir|19661210_Sport_FulhamSouthampton_2|1980_Events_PrincessDiana|19880223_People_CockleWorkers|2000_Leisure_ShoppingandCake",
+  "exclude": "",
+  "skip": false,
+  "collections": [
+    {
+      "id": "remarc",
+      "path": "/home/daniel/Projects/framesense/examples/remarc/data/remarc"
+    }
+  ],
+  "framesense": {
+    "version": "v1.1.0",
+    "git_hash": "1178816"
+  },
+  "host": {
+    "hostname": "matlazinca",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.12.12"
+  },
+  "gpu": "NVIDIA RTX 3000 Ada Generation Laptop GPU",
+  "slurm": null,
+  "operations": [
+    {
+      "operator": "clip_full_video",
+      "params": {},
+      "exclude": "",
+      "started_at": "2026-12-05T23:16:13Z",
+      "duration_seconds": 0.05,
+      "status": "completed"
+    },
+    {
+      "operator": "extract_sound_ffmpeg",
+      "params": {},
+      "exclude": "",
+      "started_at": "2026-12-05T23:16:13Z",
+      "duration_seconds": 0.06,
+      "status": "completed"
+    },
+    {
+      "operator": "detect_speech_vad",
+      "params": {},
+      "exclude": "",
+      "started_at": "2026-12-05T23:16:13Z",
+      "duration_seconds": 4.62,
+      "status": "completed"
+    },
+    {
+      "operator": "transcribe_vad_parakeet",
+      "params": {},
+      "exclude": "",
+      "started_at": "2026-12-05T23:16:18Z",
+      "duration_seconds": 32.97,
+      "status": "completed"
+    },
+    {
+      "operator": "transcription_vad_sub",
+      "params": {},
+      "exclude": "",
+      "started_at": "2026-12-05T23:16:51Z",
+      "duration_seconds": 0.04,
+      "status": "completed"
+    }
+  ]
+}

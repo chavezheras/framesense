@@ -283,6 +283,20 @@ The perception-layer run is annotated in `pipeline-remarc-perception.mmd`
   tiny (a 16 kHz mono wav of a ~1-min clip is ~2 MB), so one clip per
   request over base64 is cheap; the weights are the only heavy asset,
   and they are downloaded once.
+- **MOSS-Audio `reasoning_effort`**: the operator's default
+  `reasoning_effort: "none"` is rejected by the OpenMOSS SGLang
+  endpoint with `HTTP 400` (it only accepts `low`, `medium` or
+  `high`). Set it to `"low"`, or omit the field — MOSS-Audio does not
+  reason, so omission is the cleanest.
+- **Missing `curand.h` in a component-built CUDA**: if CUDA is
+  assembled from component packages (as in a minimal container)
+  instead of the full toolkit, the `curand.h` headers may be absent.
+  The engine then boots and serves fine, but the *first* real
+  inference triggers a flashinfer JIT compile of the sampling kernel
+  that fails with `fatal error: curand.h: No such file or directory`
+  and crashes the server. Fix: symlink the headers from the
+  `nvidia-curand` PyPI package into the CUDA include dir, clear the
+  `~/.cache/flashinfer` and `~/.cache/tvm-ffi` caches, and relaunch.
 
 **Running the whole perception layer on one GPU workstation.**
 If a single machine has a card that can hold MOSS (24 GB tightly,
@@ -307,6 +321,15 @@ run the full `remarc-perception` pipeline as usual. On a single 24 GB
 card, run the two halves *sequentially* — the parakeet container is
 also a GPU service, and MOSS (18–20 GB) plus parakeet (~2 GB) leaves
 no headroom to share the card.
+
+**Sound-step provenance for this worked example.** The five clips'
+`sound_answers.json` files were produced by
+[MOSS-Audio 8B-Instruct](https://huggingface.co/OpenMOSS-Team/MOSS-Audio-8B-Instruct)
+served on a single GPU (an A40 rented for this run, as a stand-in for
+the KCL HPC reservation; the same `sglang serve` command as above).
+One model, seed 3407 and, per question, one prompt across all clips —
+the `prompt_hash` is identical per question (`b95d6987` for
+`sound_scene`, `8ae11b04` for `remarc_sound`).
 
 ## 6. Evaluate the VLM against the controlled vocabulary
 

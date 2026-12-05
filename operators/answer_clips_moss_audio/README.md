@@ -28,6 +28,17 @@ sglang serve \
     --trust-remote-code
 ```
 
+If the CUDA toolkit is assembled from component packages (as in a
+minimal container) rather than the full toolkit deb, the `curand.h`
+headers may be absent. The engine then boots and serves fine, but the
+first real inference triggers a flashinfer JIT compile of the sampling
+kernel that fails with `fatal error: curand.h: No such file or
+directory` and crashes the server. Fix: symlink the headers shipped in
+the `nvidia-curand` PyPI package into the CUDA include dir, e.g.
+`ln -sf /usr/local/lib/python3.10/site-packages/nvidia/curand/include/*
+/usr/local/cuda-12.8/targets/x86_64-linux/include/`, clear the
+`~/.cache/flashinfer` and `~/.cache/tvm-ffi` caches, and relaunch.
+
 Weights: `OpenMOSS-Team/MOSS-Audio-{4B,8B}-{Instruct,Thinking}` on
 Hugging Face. The 8B-Instruct is 18.1 GB of bf16 weights (~18–20 GB
 working VRAM: a 24 GB card fits tightly, 40 GB comfortably), so it
@@ -66,6 +77,10 @@ Supported.
 * `audio_transport` - `auto` (default), `file_url` or `base64`.
 * `seed`, `temperature`, `top_p`, `top_k`, `reasoning_effort`, `max_tokens`
   - sampling parameters. Defaults follow the MOSS-Audio examples
-  (temperature 1.0, top_p 1.0, top_k 50).
+  (temperature 1.0, top_p 1.0, top_k 50). Note: the default
+  `reasoning_effort: "none"` is rejected by the OpenMOSS SGLang
+  MOSS-Audio endpoint with `HTTP 400` (it only accepts `low`, `medium`
+  or `high`). Set it to `"low"`, or omit the field from the request —
+  MOSS-Audio does not reason, so omission is the cleanest.
 * `questions` - question set, keyed.
 * `prompt_template` - template with a `{question}` placeholder.

@@ -51,6 +51,18 @@ from a laptop, ...) receives the audio as a base64 data URI. A 16 kHz
 mono wav of a short clip is small enough to upload per request.
 Override with `audio_transport` (`auto` | `file_url` | `base64`).
 
+**Gotcha — the fork's chat path drops the audio.** When served from
+the `moss-audio` fork, `/v1/chat/completions` detects the model's
+chat template as "string" content and silently ignores `audio_url`
+parts: the request is processed as text-only, and the model
+confidently answers about audio that was never ingested. The tell is
+`usage.prompt_tokens` — it equals the text-prompt length (e.g. 50)
+and does not grow with the clip. For audio-grounded answers, use the
+fork's native `/generate` endpoint with `audio_data` set to the
+local wav file, and verify that `prompt_tokens` scales with clip
+length before trusting the output. (This operator still sends the
+chat-path request; it needs to be switched to the `/generate` path.)
+
 Applies to all clips in the collections that have a sound file.
 
 ## Run if

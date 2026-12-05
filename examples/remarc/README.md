@@ -322,14 +322,21 @@ card, run the two halves *sequentially* — the parakeet container is
 also a GPU service, and MOSS (18–20 GB) plus parakeet (~2 GB) leaves
 no headroom to share the card.
 
-**Sound-step provenance for this worked example.** The five clips'
+**Sound-step provenance for this worked example.** The ten clips'
 `sound_answers.json` files were produced by
 [MOSS-Audio 8B-Instruct](https://huggingface.co/OpenMOSS-Team/MOSS-Audio-8B-Instruct)
 served on a single GPU (an A40 rented for this run, as a stand-in for
-the KCL HPC reservation; the same `sglang serve` command as above).
-One model, seed 3407 and, per question, one prompt across all clips —
-the `prompt_hash` is identical per question (`b95d6987` for
-`sound_scene`, `8ae11b04` for `remarc_sound`).
+the KCL HPC reservation; the same `sglang serve` command as above,
+with the [OpenMOSS sglang fork](https://github.com/OpenMOSS/sglang)
+`moss-audio` branch as the engine). Audio was fed through the fork's
+native `/generate` endpoint (`audio_data` pointing at the local wav) —
+the OpenAI-compatible chat path silently drops `audio_url` parts for
+this model (see the operator's gotchas). One model, seed 3407 and,
+per question, one prompt across all clips — the `prompt_hash` is
+identical per question (`b95d6987` for `sound_scene`, `8ae11b04` for
+`remarc_sound`). Caveat: on this 1930s–2000s archive audio the
+model's sound descriptions are mediocre and seed-dependent — treat
+the sound sense as a best-effort model pass, not ground truth.
 
 ## 6. Evaluate the VLM against the controlled vocabulary
 

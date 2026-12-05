@@ -229,8 +229,9 @@ Step 6 needs the MOSS-Audio endpoint up: the 8B-Instruct weights are
 18.1 GB in bf16, so the working VRAM is ~18–20 GB — an A100 40 GB node
 runs it comfortably, a 24 GB card just fits, and anything under ~20 GB
 won't take it without quantisation. It therefore runs on a GPU node
-(in this example the KCL HPC, not the laptop). Steps 2–5 run on the
-laptop regardless. The pipeline ships with `audio_transport: base64`,
+(in this example a rented A40 on RunPod; the KCL HPC node is the
+planned home for the full-scale run). Steps 2–5 run on the laptop
+regardless. The pipeline ships with `audio_transport: base64`,
 because that endpoint is remote — the 16 kHz mono wav (a few MB per
 clip) is uploaded per request as a base64 data URI.
 
@@ -250,7 +251,8 @@ builds the `detect_speech_vad` and `transcribe_vad_parakeet` container
 images on demand (the parakeet image is the long pole), and the parakeet
 weights (~1.2 GB) download to `hf_cache` on first use.
 The perception-layer run is annotated in `pipeline-remarc-perception.mmd`
-(measured per-step durations; the MOSS node shows no timing until it runs).
+(measured per-step durations; the MOSS node carries its standalone
+RunPod run — 46 s of inference for the ten clips on a rented A40).
 
 **Perception-layer gotchas (learned the hard way).**
 

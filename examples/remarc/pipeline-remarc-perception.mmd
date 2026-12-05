@@ -2,13 +2,17 @@
 flowchart TB
     %% pipeline "remarc-perception" - completed
     %% run 2026-12-04T21:33:37Z on matlazinca (NVIDIA RTX 3000 Ada Generation Laptop GPU)
+    %% sound step: standalone run 2026-12-05 on a rented A40 50 GB (RunPod, CA-MTL-1);
+    %% MOSS-Audio-8B-Instruct via the OpenMOSS SGLang fork (branch moss-audio), /generate endpoint;
+    %% 10 clips x 2 questions (seed 3407), 46s of inference; the fork's chat/completions path
+    %% drops audio_url parts for this model, so the native /generate endpoint was used
     input["RemArc sample (100 items, seed 42)<br/><a href='https://archive-downloader.bbcrewind.co.uk/'>BBC RemArc downloader</a>"]
     clip["One clip per item<br/><b>⏱ 0s</b>"]
     sound["Mono 16 kHz wav<br/><b>⏱ 0s</b>"]
     vad["Voice segments (Silero VAD)<br/><b>⏱ 0s</b>"]
     asr["Transcription (parakeet-0.6b)<br/><b>⏱ 34s</b>"]
     sub["SRT subtitles<br/><b>⏱ 0s</b>"]
-    sound_vlm["Acoustic scene (MOSS-Audio 8B)<br/><i>endpoint pending — KCL HPC GPU reservation (Feb)</i>"]
+    sound_vlm["Acoustic scene (MOSS-Audio 8B)<br/>OpenMOSS-Team/MOSS-Audio-8B-Instruct<br/><b>⏱ 46s</b><br/><i>A40 50 GB on RunPod (CA-MTL-1), OpenMOSS SGLang fork, 2026-12-05; 10 clips x 2 questions, seed 3407</i>"]
     input --> clip
     clip --> sound
     sound --> vad
@@ -22,10 +26,10 @@ flowchart TB
     click sub "https://github.com/kingsdigitallab/framesense/tree/main/operators/transcription_vad_sub/"
     click sound_vlm "https://github.com/kingsdigitallab/framesense/tree/main/operators/answer_clips_moss_audio/"
     classDef title fill:#263238,stroke:#263238,color:#ECEFF1
-    title["<b>RemArc base perception layer</b><br/>run 2026-12-04T21:33:37Z on matlazinca (NVIDIA RTX 3000 Ada Generation Laptop GPU)"]
+    title["<b>RemArc base perception layer</b><br/>local steps: run 2026-12-04T21:33:37Z on matlazinca (NVIDIA RTX 3000 Ada Generation Laptop GPU)<br/>sound step: 2026-12-05 on RunPod (NVIDIA A40 50 GB, CA-MTL-1)"]
     class title title
     title ~~~ input
     classDef key fill:#ECEFF1,stroke:#90A4AE
-    legend["⏱ total elapsed: 34s - 6.6× realtime (0.0623h of content)"]
+    legend["⏱ local steps (laptop, 2026-12-04): 34s - 6.6× realtime (0.0623h of content, 5 items)<br/>⏱ sound step (RunPod A40 50 GB, 2026-12-05): 46s of inference for 10 clips × 2 questions"]
     class legend key
     sub ~~~ legend

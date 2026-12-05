@@ -28,6 +28,7 @@ Usage:
 """
 
 import argparse
+import csv
 import html
 import json
 import sys
@@ -156,8 +157,9 @@ def decade_distance(gt, pred):
 
 
 def load_item(item_path: Path):
-    '''Returns (frames, clips, models): the frame-level record per shot,
-    the clip-level record, and the set of model names used.'''
+    '''Returns (frames, clips, sound, models): the frame-level record per shot,
+    the clip-level record, the sound-level record (MOSS-Audio), and the set
+    of model names used.'''
     frames, models = [], set()
     for shot_folder in sorted(item_path.glob('*/shots/*/')):
         frames_json = shot_folder / 'frames.json'
@@ -197,7 +199,18 @@ def load_item(item_path: Path):
                     clips[q] = answer
                 if entry.get('model'):
                     models.add(entry['model'])
-    return frames, clips, models
+    sound = {}
+    for answers_json in sorted(item_path.glob('*-full/sound_answers.json')):
+        try:
+            content = json.loads(answers_json.read_text())
+        except json.JSONDecodeError:
+            continue
+        for q, entry in content.get('data', {}).items():
+            if isinstance(entry, dict) and entry.get('answer') is not None:
+                sound[q] = entry['answer']
+                if entry.get('model'):
+                    models.add(entry['model'])
+    return frames, clips, sound, models
 
 
 def wiki_slug(item_id: str) -> str:
@@ -205,17 +218,31 @@ def wiki_slug(item_id: str) -> str:
     return item_id.lower().replace('_', '-')
 
 
+def load_catalog(metadata_csv: Path):
+    '''The BBC catalogue rows (id, type, decade, theme, description) for every
+    RemArc item, from data/media/metadata.csv. Returns {item_id: row}; {} when
+    the file is unavailable. Used for the items that carry machine output but
+    are not part of the validation set in _gt/groundtruth.json.'''
+    if not metadata_csv.is_file():
+        return {}
+    try:
+        with open(metadata_csv) as f:
+            return {row['id']: row for row in csv.DictReader(f)}
+    except (OSError, csv.Error):
+        return {}
+
+
 def load_prompts(collections_path: Path):
     '''The verbatim question sets sent to the model, from collections.json
-    (meta.params.answer_frames_vlm / answer_clips_vlm). Returns
-    {operator: {question_name: text}}; {} when the file is unavailable.'''
+    (meta.params.answer_frames_vlm / answer_clips_moss_audio / answer_clips_vlm).
+    Returns {operator: {question_name: text}}; {} when the file is unavailable.'''
     try:
         content = json.loads(collections_path.read_text())
     except (OSError, json.JSONDecodeError):
         return {}
     params = content.get('meta', {}).get('params', {})
     out = {}
-    for op in ('answer_frames_vlm', 'answer_clips_vlm'):
+    for op in ('answer_frames_vlm', 'answer_clips_moss_audio', 'answer_clips_vlm'):
         questions = {}
         for name, spec in params.get(op, {}).get('questions', {}).items():
             if not isinstance(spec, dict):
@@ -258,13 +285,17 @@ def check_span(gt, pred, dim='theme'):
     return '<span class="check bad">\u2260</span>'
 
 
-def render(groundtruth, items, prompts=None):
-    '''Builds the full HTML page. items: {item_id: (frames, clips, models)};
-    prompts: the verbatim question sets from collections.json (see load_prompts).'''
+def render(groundtruth, items, prompts=None, catalog=None):
+    '''Builds the full HTML page. items: {item_id: (frames, clips, sound, models)};
+    prompts: the verbatim question sets from collections.json (see load_prompts);
+    catalog: the BBC catalogue rows from metadata.csv (see load_catalog), used
+    for the items that carry machine output but are not in the validation set.'''
     prompts = prompts or {}
-    models = set(m for _, _, ms in items.values() for m in ms)
+    catalog = catalog or {}
+    models = set(m for _, _, _, ms in items.values() for m in ms)
     model_text = ', '.join(sorted(models)) if models else 'n/a'
-    n = len(groundtruth)
+    all_ids = sorted(set(groundtruth) | set(items))
+    n = len(all_ids)
 
     # scores for the header table (same matching rules as 03_evaluate_cv.py)
     def extract_pairs(dim, level='frame'):
@@ -273,7 +304,7 @@ def render(groundtruth, items, prompts=None):
         vocab = DECADES if dim == 'decade' else THEMES
         pairs = []
         for item_id, gt in groundtruth.items():
-            frames, clips, _ = items.get(item_id, ([], {}, set()))
+            frames, clips, _, _ = items.get(item_id, ([], {}, {}, set()))
             pred = None
             if level == 'frame':
                 values = [f.get(dim) for f in frames if f.get(dim) is not None]
@@ -329,21 +360,26 @@ def render(groundtruth, items, prompts=None):
     out.append(f'<style>{CSS}</style></head><body>')
 
     out.append('<h1>RemArc annotation review</h1>')
-    out.append(f'<p class="meta">Human (BBC) vs machine (VLM) annotations, side by side. '
-               f'{n} items &middot; VLM: {html.escape(model_text)} '
-               f'(frame-level: one middle frame per shot; clip-level: whole video) &middot; '
+    n_gt = len(groundtruth)
+    gt_note = f' ({n_gt} in the validation set)' if n_gt < n else ''
+    out.append(f'<p class="meta">Human (BBC) vs machine annotations, side by side. '
+               f'{n} items{gt_note} &middot; models: {html.escape(model_text)} '
+               f'(frame-level: one middle frame per shot; clip-level: whole video; sound-level: audio only) &middot; '
                f'ground truth: BBC RemArc catalogue &middot; generated by <code>scripts/05_review.py</code></p>')
 
     # --- top block 1: the prompts actually sent to the model ---------------
     if prompts:
         out.append('<div class="topblock"><h3>Prompts sent to the model '
                    '<span class="meta">(verbatim, from <code>collections.json</code>)</span></h3>')
-        out.append('<p class="meta" style="margin-top:0">The model is shown one image '
-                   '(or the whole clip) and asked each question below. It has not seen '
-                   'the BBC catalogue or the ground-truth decade/theme for its own item '
-                   '&mdash; the controlled vocabulary is only the set of allowed answers.</p>')
+        out.append('<p class="meta" style="margin-top:0">The model is shown one image, '
+                   'the whole clip, or the clip\'s sound channel, and asked each '
+                   'question below. It has not seen the BBC catalogue or the '
+                   'ground-truth decade/theme for its own item &mdash; the controlled '
+                   'vocabulary is only the set of allowed answers.</p>')
         for op, questions in prompts.items():
-            label = 'Frame-level' if op == 'answer_frames_vlm' else 'Clip-level'
+            label = {'answer_frames_vlm': 'Frame-level',
+                     'answer_clips_vlm': 'Clip-level',
+                     'answer_clips_moss_audio': 'Audio-level (sound)'}[op]
             out.append(f'<details open><summary>{label} &mdash; {op}</summary>')
             for qname, text in questions.items():
                 out.append(f'<div class="prompt"><span class="key">{qname}</span>'
@@ -361,8 +397,15 @@ def render(groundtruth, items, prompts=None):
     out.append(score_row('clip.theme', 'theme', 'clip'))
     out.append('</table>')
 
-    for item_id, gt in sorted(groundtruth.items()):
-        frames, clips, _ = items.get(item_id, ([], {}, set()))
+    for item_id in all_ids:
+        gt = groundtruth.get(item_id)
+        if gt is None:  # outside the validation set: the BBC row comes from metadata.csv
+            row = catalog.get(item_id, {})
+            gt = {'id': item_id, 'type': row.get('type') or 'n/a',
+                  'decade': row.get('decade') or 'n/a',
+                  'theme': row.get('theme') or 'n/a',
+                  'description': row.get('description') or ''}
+        frames, clips, sound, _ = items.get(item_id, ([], {}, {}, set()))
         frame_decade = None
         frame_theme = None
         if frames:
@@ -390,8 +433,11 @@ def render(groundtruth, items, prompts=None):
                    f'<span class="meta">bbc.co.uk, Reminiscence Archive, &copy; BBC</span></p>')
         out.append('<dl><dt>decade</dt><dd>%s</dd>'
                    '<dt>theme</dt><dd>%s</dd>'
-                   '<dt>media</dt><dd>%s</dd></dl></div>'
+                   '<dt>media</dt><dd>%s</dd></dl>'
                    % (html.escape(gt['decade']), html.escape(gt['theme']), html.escape(gt['type'])))
+        if item_id not in groundtruth:
+            out.append('<p class="meta">not part of the 5-item validation set</p>')
+        out.append('</div>')
 
         # right: the machine annotation
         out.append(f'<div class="col machine"><h3>VLM &mdash; {html.escape(model_text or "n/a")}</h3>')
@@ -434,6 +480,21 @@ def render(groundtruth, items, prompts=None):
             out.append('</div>')
         else:
             out.append('<p class="meta clip">(no clip answers yet - needs a video-capable engine: ARC-AI or vLLM/sglang)</p>')
+        if sound:
+            out.append('<div class="clip"><b>Sound &mdash; audio only '
+                       '(MOSS-Audio 8B-Instruct, the clip\'s sound channel)</b>')
+            scene = sound.get('sound_scene')
+            if scene is not None:
+                scene_text = scene if isinstance(scene, str) else json.dumps(scene, ensure_ascii=False)
+                out.append(f'<br><span class="meta">sound scene:</span> {html.escape(scene_text)}')
+            structured = sound.get('remarc_sound')
+            if isinstance(structured, dict):
+                for k in ['environment', 'setting', 'sounds', 'speech', 'music', 'summary']:
+                    if structured.get(k) is not None:
+                        out.append(f'<br><span class="meta">{k}:</span> {html.escape(str(structured[k]))}')
+            elif structured is not None:
+                out.append(f'<br>{html.escape(str(structured))}')
+            out.append('</div>')
         out.append('</div></div></section>')
 
     out.append('<footer>Linked item pages on the BBC archive downloader hold all media; '
@@ -467,12 +528,23 @@ def main():
         if item_path.is_dir():
             items[item_id] = load_item(item_path)
         else:
-            items[item_id] = ([], {}, set())
+            items[item_id] = ([], {}, {}, set())
+    # items with machine output that are not part of the validation set
+    # (the sound sense ran on ten clips; the validation set is five)
+    for item_path in sorted(args.out.iterdir()):
+        if not item_path.is_dir() or item_path.name.startswith('_'):
+            continue
+        if item_path.name in items:
+            continue
+        if any(item_path.glob('*-full/sound_answers.json')):
+            items[item_path.name] = load_item(item_path)
 
     prompts = load_prompts(EXAMPLE_ROOT / 'collections.json')
+    catalog = load_catalog(args.out.parent / 'media' / 'metadata.csv')
     args.dest.parent.mkdir(parents=True, exist_ok=True)
-    args.dest.write_text(render(groundtruth, items, prompts))
-    print(f'Wrote {args.dest} ({len(groundtruth)} items)')
+    args.dest.write_text(render(groundtruth, items, prompts, catalog))
+    print(f'Wrote {args.dest} ({len(groundtruth)} validation + '
+          f'{len(items) - len(groundtruth)} extra items)')
 
 
 if __name__ == '__main__':
